@@ -2640,8 +2640,8 @@ part(akG,mSteel,.02,.02,.3,0,.04,-.41);                     // gas tube
 part(akG,mSteel,.03,.05,.04,0,.035,-.78);                   // front sight base
 part(akG,mSteel,.01,.03,.01,0,.07,-.78);                    // front sight post
 cyl(akG,mBlk2,.036,.09,0,.012,-.96);                        // muzzle brake
-var akBolt=new THREE.Group();akBolt.position.set(.04,.01,.04);akG.add(akBolt);
-part(akBolt,mSteel2,.014,.014,.1,.02,0,0);part(akBolt,mBlk,.03,.03,.04,.04,0,0);   // charging handle, right side
+var akBolt=new THREE.Group();akBolt.position.set(.036,.012,.04);akG.add(akBolt);
+part(akBolt,mSteel2,.008,.012,.07,.004,0,0);part(akBolt,mBlk,.014,.016,.022,.012,0,0);   // charging handle, right side
 function mkAkMag(parent){var m=new THREE.Group();parent.add(m);
   part(m,mBlk,.05,.1,.05,0,-.05,0);                         // upper body
   var lo=new THREE.Group();lo.position.set(0,-.1,0);lo.rotation.x=.28;m.add(lo);   // curved lower body
