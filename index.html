@@ -2918,24 +2918,13 @@ function flameTongue(){return mkTex(128,64,function(g){
   g.strokeStyle='rgba(255,220,130,.9)';g.lineWidth=1;
   for(i=0;i<5;i++){var x=50+Math.random()*60,yy=32+(Math.random()-.5)*44;g.beginPath();g.moveTo(x,yy);g.lineTo(x+4+Math.random()*9,yy+(yy-32)*.15);g.stroke();}
 });}
-/* aiming: looking down the barrel, the gun hides the middle of the burst, so only the flames around it show */
-function flameRing(){return mkTex(128,128,function(g){
-  g.globalCompositeOperation='lighter';var i,n=13+(Math.random()*4|0),off=Math.random()*6.283;
-  for(i=0;i<n;i++){var a=off+i/n*6.283+(Math.random()-.5)*.6,r0=24+Math.random()*5,r=37+Math.random()*27,wd=.08+Math.random()*.17,gr=g.createRadialGradient(64,64,r0,64,64,r);
-    gr.addColorStop(0,'rgba(255,240,190,.95)');gr.addColorStop(.45,'rgba(255,155,35,.8)');gr.addColorStop(1,'rgba(200,50,0,0)');g.fillStyle=gr;
-    g.beginPath();g.moveTo(64+Math.cos(a-wd)*r0,64+Math.sin(a-wd)*r0);g.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r);g.lineTo(64+Math.cos(a+wd)*r0,64+Math.sin(a+wd)*r0);g.fill();}
-  var c=g.createRadialGradient(64,64,22,64,64,48);c.addColorStop(0,'rgba(255,190,80,0)');c.addColorStop(.3,'rgba(255,200,95,.75)');c.addColorStop(1,'rgba(255,100,10,0)');g.fillStyle=c;g.fillRect(0,0,128,128);
-  g.globalCompositeOperation='destination-out';var h=g.createRadialGradient(64,64,0,64,64,30);h.addColorStop(0,'rgba(0,0,0,1)');h.addColorStop(.72,'rgba(0,0,0,1)');h.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=h;g.beginPath();g.arc(64,64,30,0,6.283);g.fill();
-});}
-var FRING=[flameRing(),flameRing(),flameRing()];
 var FSTAR=[flameStar(),flameStar(),flameStar(),flameStar()],FTONG=[flameTongue(),flameTongue(),flameTongue()];
 function fMat(t){return new THREE.MeshBasicMaterial({map:t,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});}
 var flash=new THREE.Group(),flStar=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fMat(FSTAR[0])),flCore=new THREE.Mesh(new THREE.PlaneGeometry(1,1),fMat(glowTex)),flBore=new THREE.Group(),flJets=new THREE.Group();
 var FLGEO=new THREE.PlaneGeometry(1,1);FLGEO.translate(.5,0,0);FLGEO.rotateY(Math.PI/2);   /* runs from the muzzle forward (-z) */
 var flT1=new THREE.Mesh(FLGEO,fMat(FTONG[0])),flT2=new THREE.Mesh(FLGEO,fMat(FTONG[1]));flT2.rotation.z=Math.PI/2;flBore.add(flT1);flBore.add(flT2);
 var flJ=[1,-1].map(function(sd){var p=new THREE.Group(),m=new THREE.Mesh(FLGEO,fMat(FTONG[2])),m2=new THREE.Mesh(FLGEO,m.material);m2.rotation.z=Math.PI/2;p.add(m);p.add(m2);p.rotation.y=-sd*1.15;flJets.add(p);return p;});
-var flRing=new THREE.Mesh(flStar.geometry,fMat(FRING[0]));flRing.material.depthTest=false;flRing.renderOrder=20;flRing.visible=false;var flHasJet=false;
-flash.add(flStar);flash.add(flCore);flash.add(flBore);flash.add(flJets);flash.add(flRing);flash.visible=false;vm.add(flash);
+flash.add(flStar);flash.add(flCore);flash.add(flBore);flash.add(flJets);flash.visible=false;vm.add(flash);
 /* per weapon: [muzzle height, muzzle z, star size, tongue length, side-jet length] */
 var FLSH={0:[.02,-.76,.19,.2,0],1:[.022,-.7,.26,.28,0],2:[.012,-.85,.25,.34,0],3:[.014,-1.27,.22,.24,.24],5:[.036,-.185,.12,.1,0],6:[.02,null,.4,.34,0],9:[.04,-.25,.17,.16,0],10:[.012,-1.02,.22,.28,.13]};
 var flK={s:.2,len:.2,jet:0};
@@ -2943,12 +2932,11 @@ function muzzleBang(i){
   var f=FLSH[i]||FLSH[0],r=function(){return .75+Math.random()*.5;};
   flash.position.set(0,f[0],(f[1]===null?WEAPONS[i].flashZ:f[1])-.02);
   flStar.position.z=-f[2]*.7;flCore.position.z=-f[2]*.35;   /* the burst blooms ahead of the crown, not around the barrel */
-  flStar.material.map=FSTAR[Math.random()*4|0];flStar.rotation.z=Math.random()*6.283;flStar.scale.setScalar(f[2]*r());
+  flStar.material.map=FSTAR[Math.random()*4|0];flStar.rotation.z=Math.random()*6.283;flK.star=f[2]*r();flStar.scale.setScalar(flK.star);
   flCore.scale.setScalar(f[2]*.55*r());
   flT1.material.map=FTONG[Math.random()*3|0];flT2.material.map=FTONG[Math.random()*3|0];
   var ln=f[3]*r();flBore.scale.set(ln*.55,ln*.55,ln);flBore.rotation.z=Math.random()*3.14;
-  flRing.material.map=FRING[Math.random()*3|0];flRing.rotation.z=Math.random()*6.283;flRing.scale.setScalar(f[2]*2.3*r());flRing.position.z=flStar.position.z;
-  flHasJet=f[4]>0;var jl=(f[4]||.01)*r();flJ.forEach(function(p){p.scale.set(jl*.5,jl*.5,jl);});
+  var jl=(f[4]||.01)*r();flJ.forEach(function(p){p.scale.set(jl*.5,jl*.5,jl);});
 }
 /* flashes seen on other shooters (enemies, other players) */
 var wflash=[],wfIdx=0;
@@ -5838,7 +5826,7 @@ function visual(dt,alpha){
     if(cur===1)pumpT=Math.max(0,pumpT-dt);
     if(cur===3){boltT=Math.max(0,boltT-dt/1.2);var bp_=1-boltT,lf=ss(0,.18,bp_)-ss(.78,.9,bp_),bk=ss(.18,.4,bp_)-ss(.52,.72,bp_);if(boltT<=0){lf=0;bk=0;}awBolt.rotation.z=1.15*lf;awBolt.position.z=.08+.09*bk;}
     flash.visible=flashT>0;
-    if(flashT>0){flashT-=dt;var fo=Math.max(.35,Math.min(1,flashT/.035));var fa=P.ads>.5;flRing.visible=fa;flStar.visible=flCore.visible=flBore.visible=!fa;flJets.visible=!fa&&flHasJet;
+    if(flashT>0){flashT-=dt;var fo=Math.max(.35,Math.min(1,flashT/.035));flash.scale.setScalar(1+1.6*P.ads);flStar.scale.setScalar(flK.star*(1+.8*P.ads));   /* aiming: far bigger; it sits ahead of the muzzle, so the gun is drawn in front of it */
     flash.traverse(function(o){if(o.material)o.material.opacity=fo;});}
   }
   if(OUT.item){OUT.item.visible=!own[5];OUT.item.rotation.y+=dt*1.6;OUT.item.position.y=1.3+Math.sin(performance.now()*.003)*.08;}
