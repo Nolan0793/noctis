@@ -3189,7 +3189,7 @@ function audioInit(){
 function audioPing(){
   try{var b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);}catch(e){}
 }
-['pointerup','touchend','click','keydown'].forEach(function(t){window.addEventListener(t,function(){audioInit();},true);});
+['pointerdown','touchstart','pointerup','touchend','click','keydown'].forEach(function(t){window.addEventListener(t,function(){audioInit();},true);});
 document.addEventListener('visibilitychange',function(){
   if(!document.hidden&&AC&&AC.state!=='running'){try{var r=AC.resume();if(r&&r.catch)r.catch(function(){});}catch(e){}}
 });
@@ -4743,7 +4743,11 @@ function hlAudio(ctx,dest,buf){
 function hlSoundStop(){var S=hl.snd;hl.snd=null;if(S)S.stop();}
 function hlSound(rotV,ropeV,rate,cut){
   if(!AC||!master)return;
-  if(!hl.snd){if(rotV<=0&&ropeV<=0)return;try{hl.snd=hlAudio(AC,master,nbuf);}catch(e){return;}}
+  /* phones can start the audio engine late or interrupt it (fullscreen switch): keep asking, and rebuild loops begun while it was asleep */
+  var awake=AC.state==='running';
+  if(!awake&&(rotV>0||ropeV>0))audioInit();
+  if(hl.snd&&hl.snd.cold&&awake)hlSoundStop();
+  if(!hl.snd){if(rotV<=0&&ropeV<=0)return;try{hl.snd=hlAudio(AC,master,nbuf);hl.snd.cold=!awake;}catch(e){return;}}
   hl.snd.rot.gain.value=rotV;hl.snd.rope.gain.value=ropeV;hl.snd.far(rate||1,cut||12000);
 }
 function hlStop(){
@@ -4809,6 +4813,7 @@ function hlStart(){
   hl.fade.style.opacity=1;if(AC)hlRotorBuf(AC);
   hl.arms.forEach(function(a){a.g.rotation.set(0,0,0);});hl.legs.position.set(0,0,0);hl.legs.rotation.set(0,0,0);
   hl.g.visible=hl.rope.visible=hl.rig.visible=hl.coil.visible=true;
+  hlSound(.35,0);
 }
 function hlDropping(){return hl.mode===1;}
 function hlLand(gy){
