@@ -392,7 +392,6 @@ button:not(.tb)::after{content:'';position:absolute;inset:-7%;border-radius:inhe
             </select>
           </label>
           <label for="s-blur">버튼 블러 효과<input id="s-blur" type="checkbox" checked></label>
-          <label for="s-rays">갓레이 (최고 화질)<input id="s-rays" type="checkbox" checked></label>
           <button class="chip" id="btn-envp" type="button">🌤 환경 설정 (계절·시간·날씨) 열기</button>
           <label for="s-touch">터치 조작 UI<input id="s-touch" type="checkbox"></label>
         </div>
@@ -1269,13 +1268,13 @@ function postInit(){
       '  vec3 m=texture2D(tD,duv).rgb;vec3 bl=(texture2D(tD,duv+vec2(px.x,0.)).rgb+texture2D(tD,duv-vec2(px.x,0.)).rgb+texture2D(tD,duv+vec2(0.,px.y)).rgb+texture2D(tD,duv-vec2(0.,px.y)).rgb)*.25;c+=(m-bl)*.5;',
       '  if(dot(uMot,uMot)>1e-7){vec3 s=c;for(int i=0;i<4;i++){s+=texture2D(tD,duv+uMot*(float(i)/3.-.5)*1.4).rgb;}c=s/5.;}',
       ' }',
-      ' if(uUltra>.5&&uAds>.02){float fk=smoothstep(.15,.52,length(cc*asp))*uAds;c=mix(c,texture2D(tF,duv).rgb,fk);}',
+      ' if(uUltra>.5&&uAds>.02){float fk=smoothstep(.08,.85,length(cc*asp));fk=fk*uAds*.65;c=mix(c,texture2D(tF,duv).rgb,fk);}',
       ' c+=texture2D(tB,uv).rgb*bloom;',
       ' if(uUltra>.5&&uSunAmt>.02){',
       '  vec2 gv=.5-uv;vec3 gh=vec3(0.);',
       '  for(int i=0;i<4;i++){float f=float(i)+1.;vec2 q=uv+gv*f*.5;float wg=max(0.,1.-length(.5-q)*1.5);wg=wg*wg*wg;gh+=texture2D(tB,q).rgb*wg*vec3(1.,.8+.05*f,.6+.1*f);}',
       '  c+=gh*.14*uSunAmt;',
-      '  c+=vec3(1.,.82,.55)*pow(max(0.,1.-length((uv-uSun)*asp)*1.5),3.)*uSunAmt*.22;',
+      '  c+=vec3(1.,.82,.55)*pow(max(0.,1.-length((uv-uSun)*asp)*1.5),3.)*uSunAmt*.12;',
       ' }',
       ' if(uRay>.01){c+=texture2D(tR,uv).r*uRayCol*uRay*(1.-clamp(c,0.,1.)*.8);}',
       ' c*=uExp*uTint;',
@@ -1323,7 +1322,7 @@ function postRun(dt){
   if(state!=='playing'||dt>.08||!ul){tmx=0;tmy=0;}
   tmx=Math.max(-.03,Math.min(.03,tmx));tmy=Math.max(-.03,Math.min(.03,tmy));
   post.mx+=(tmx-post.mx)*.6;post.my+=(tmy-post.my)*.6;u.uMot.value.set(post.mx,post.my);
-  var L=raySource(),ry=post.mRay.uniforms;if(!ul)L.amt=0;u.uRay.value=L.amt;
+  var L=raySource(),ry=post.mRay.uniforms;if(!ul)L.amt=0;u.uRay.value=L.amt*.4;
   if(L.amt>.01){u.uRayCol.value.setHex(L.col);ry.tD.value=post.rt.texture;ry.uSun.value.copy(L.scr);ry.asp.value.set(camera.aspect,1);ry.thr.value=L.thr;ry.uT.value=performance.now()*.001;postPass(post.mRay,post.b);u.tR.value=post.b.texture;}
   if(u.uAds.value>.02){var bh=post.mBlurH.uniforms,bv=post.mBlurV.uniforms;
     bh.tD.value=post.rt.texture;postPass(post.mBlurH,post.d);bv.tD.value=post.d.texture;postPass(post.mBlurV,post.e);u.tF.value=post.e.texture;}
@@ -1703,7 +1702,7 @@ function smoothstep01(a,b,x){return sstep(a,b,x);}
 /* which light throws shafts right now: the sun, or faintly the moon at night */
 var RAY={amt:0,col:0xffe6b0,thr:.55,scr:new THREE.Vector2(.5,.5)},_rv=new THREE.Vector3();
 function raySource(){
-  RAY.amt=0;if(settings.rays===false)return RAY;
+  RAY.amt=0;
   if(ENV.sunVis>.03){RAY.amt=ENV.sunVis;RAY.scr.copy(ENV.sunScr);RAY.thr=.72;
     RAY.col=ENV.sunDir.y<.3?0xffb468:0xffe9bc;return RAY;}
   _rv.copy(camera.position).addScaledVector(ENV.moonDir,100).project(camera);
@@ -5404,7 +5403,6 @@ function bindSettings(){
   s.addEventListener('input',function(){settings.sens=parseFloat(s.value);$('o-sens').textContent=settings.sens.toFixed(2);saveJSON('hollow-settings',settings);});
   f.addEventListener('input',function(){settings.fov=parseInt(f.value,10);$('o-fov').textContent=settings.fov;saveJSON('hollow-settings',settings);});
   q.addEventListener('change',function(){settings.quality=q.value;saveJSON('hollow-settings',settings);applyQuality();});
-  var sr=$('s-rays');sr.checked=settings.rays!==false;sr.addEventListener('change',function(){settings.rays=sr.checked;saveJSON('hollow-settings',settings);});
   var bl=$('s-blur');bl.checked=settings.blur!==false;$('stage').classList.toggle('noblur',!bl.checked);bl.addEventListener('change',function(){settings.blur=bl.checked;$('stage').classList.toggle('noblur',!bl.checked);saveJSON('hollow-settings',settings);});
   var gx=$('s-gfx');gx.value=settings.gfx||'auto';gx.addEventListener('change',function(){settings.gfx=gx.value;saveJSON('hollow-settings',settings);applyGfx();});
 }
