@@ -2930,7 +2930,8 @@ var FLSH={0:[.02,-.76,.19,.2,0],1:[.022,-.7,.26,.28,0],2:[.012,-.85,.25,.34,0],3
 var flK={s:.2,len:.2,jet:0};
 function muzzleBang(i){
   var f=FLSH[i]||FLSH[0],r=function(){return .75+Math.random()*.5;};
-  flash.position.set(0,f[0],f[1]===null?WEAPONS[i].flashZ:f[1]);
+  flash.position.set(0,f[0],(f[1]===null?WEAPONS[i].flashZ:f[1])-.02);
+  flStar.position.z=-f[2]*.7;flCore.position.z=-f[2]*.35;   /* the burst blooms ahead of the crown, not around the barrel */
   flStar.material.map=FSTAR[Math.random()*4|0];flStar.rotation.z=Math.random()*6.283;flStar.scale.setScalar(f[2]*r());
   flCore.scale.setScalar(f[2]*.55*r());
   flT1.material.map=FTONG[Math.random()*3|0];flT2.material.map=FTONG[Math.random()*3|0];
