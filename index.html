@@ -2502,7 +2502,7 @@ function mkSights(i,gun,by,zc,zf,k){
     var rim=mkOptic(zz,tb,by,ay,zc,R,L,rz,fz);
     mkReticle(zz,t,ay,rz-.004,R*.8);
     var mask=new THREE.Mesh(OPG.disc,OPG.mask||(OPG.mask=new THREE.MeshBasicMaterial({colorWrite:false})));mask.scale.set(R*.8,R*.8,1);mask.position.set(0,ay,rz-.007);mask.renderOrder=-10;mask.visible=false;t.add(mask);t.userData.mask=mask;
-    t.userData.ay=ay;t.userData.k1=(kk!==1);t.userData.tb=tb;t.userData.rim=rim;t.userData.ro=R;fit(t);o['x'+zz]=t;
+    t.userData.ay=ay;t.userData.k1=(kk!==1);t.userData.tb=tb;t.userData.rim=rim;var sz=kk*1.22;t.userData.ro=R*1.22;t.scale.set(sz,sz,sz);t.position.set(0,by+.045*kk-sz*(by+.045),zc*(1-sz));o['x'+zz]=t;
   });
 }
 /* ---- magnified optics: 2x boxy compact, 3x banded tube with flip caps, 4x prism sight with flared hood and fibre strip ---- */
@@ -3911,7 +3911,7 @@ function hurtPlayer(amount,ax,az){
 }
 
 /* ---------- pickups ---------- */
-var pickups=[];
+var pickups=[],GLOWT=null;
 /* a hard-shell first aid case and a steel ammo can, lying on the ground with a faint marker ring */
 function mkSupply(type){
   var g=new THREE.Group();
@@ -3936,8 +3936,12 @@ function mkSupply(type){
     var brass=M(0xc9a13c,{emissive:0x2a2008}),tip=M(0x9a5a30,{emissive:0x1a0c04});
     [[.02,.15,.3],[.09,.165,-.2],[-.07,.145,1.2],[.14,.13,.7]].forEach(function(c){var k=new THREE.Group();k.position.set(c[0],.012,c[1]);k.rotation.y=c[2];g.add(k);cyl(k,brass,.022,.075,0,0,0);cyl(k,brass,.025,.006,0,0,.038);cyl(k,tip,.014,.028,0,0,-.05);});
   }
-  var ring=new THREE.Mesh(new THREE.RingGeometry(.34,.4,28),new THREE.MeshBasicMaterial({color:type?0x7fd6ff:0x5fe3a1,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));
-  ring.rotation.x=-Math.PI/2;ring.position.y=.015;g.add(ring);
+  var lit=[];
+  g.traverse(function(o){var m=o.material;if(!m||lit.indexOf(m)>=0)return;if(m.map){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;}else m.emissive.copy(m.color);lit.push(m);});
+  if(!GLOWT)GLOWT=mkTex(64,64,function(c){var gr=c.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(0,0,64,64);});
+  var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT,color:type?0xffd98a:0x7dffb0,transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}));
+  halo.scale.set(.85,.6,1);halo.position.y=.14;g.add(halo);
+  g.scale.set(2,2,2);g.userData.lit=lit;g.userData.halo=halo;
   return g;
 }
 for(var ki=0;ki<14;ki++){var pm=new THREE.Group(),p0_=mkSupply(0),p1_=mkSupply(1);pm.add(p0_);pm.add(p1_);pm.visible=false;scene.add(pm);pickups.push({m:pm,kind:[p0_,p1_],active:false,type:0,life:0,t:0,x:0,z:0});}
@@ -3955,6 +3959,7 @@ function updatePickups(dt){
       sfx('pick');p.active=false;p.m.visible=false;continue;
     }
     p.m.position.set(p.x,groundY(p.x,p.z),p.z);
+    var gk=.5+.5*Math.sin(p.t*3.5),gu=p.kind[p.type?1:0].userData;gu.halo.material.opacity=.22+.2*gk;for(var gi=0;gi<gu.lit.length;gi++)gu.lit[gi].emissiveIntensity=.18+.26*gk;
     p.m.visible=p.life>4||Math.floor(p.t*8)%2===0;
   }
 }
@@ -6290,7 +6295,7 @@ function visual(dt,alpha){
     var scz=wv.scope?wv.zoom:0;
     if(scz){var st=sightG[cur]&&sightG[cur]['x'+scz];
     if(st&&st.userData.mask)st.userData.mask.visible=P.ads>.75;
-      if(st&&st.userData.tb&&!st.userData.k1){vm.updateMatrixWorld(true);st.userData.rim.getWorldPosition(_v2);var ps=st.parent.matrixWorld.getMaxScaleOnAxis(),dzT=st.userData.ro*ps/(.46*Math.tan(26*Math.PI/180)),sk=ss(0,.9,P.ads);
+      if(st&&st.userData.tb&&!st.userData.k1){vm.updateMatrixWorld(true);st.userData.rim.getWorldPosition(_v2);var ps=st.parent.matrixWorld.getMaxScaleOnAxis(),dzT=st.userData.ro*ps/(.6*Math.tan(26*Math.PI/180)),sk=ss(0,.9,P.ads);
         vm.position.x-=_v2.x*sk;vm.position.y-=_v2.y*sk;vm.position.z+=(-dzT-_v2.z)*sk;}}
     rpgRound.visible=wm_[6]>0||(cur===6&&P.reloading&&rpn>.5);
     if(cur===8)grVM(dt,rpn);
