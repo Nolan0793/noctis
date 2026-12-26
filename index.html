@@ -2497,19 +2497,102 @@ function mkSights(i,gun,by,zc,zf,k){
   part(g,mSight,.008,.03,.012,-.016,by+.015,zc);part(g,mSight,.008,.03,.012,.016,by+.015,zc);part(g,mSight,.04,.008,.012,0,by+.004,zc);
   part(g,mSight,.006,.04,.008,0,by+.02,zf);o.iron=g;
   [2,3,4].forEach(function(zz){
-    var t=new THREE.Group();gun.add(t);var ay=by+.045,tb=new THREE.Group();t.add(tb);var acc=new THREE.Group();tb.add(acc);
-    var D=[.034,.044,.03][zz-2],L=[.15,.11,.16][zz-2],rz=zc+L/2;
-    cylO(tb,mScopeF,D,L,0,ay,zc);
-    if(zz===2){cylO(tb,mScopeF,D*1.3,.05,0,ay,zc-L/2-.02);part(acc,mBlk,.008,.016,.03,0,ay+D/2+.008,zc+.03);part(acc,mBlk,.008,.016,.03,0,ay+D/2+.008,zc-.03);part(acc,mBlk,.008,.004,.07,0,ay+D/2+.018,zc);}
-    else if(zz===3){cylO(tb,mScopeF,D*1.12,.03,0,ay,zc-L/2);cylO(tb,mScopeF,D*1.12,.03,0,ay,zc+L/2-.01);
-      [zc-L/2-.012,zc+L/2+.012].forEach(function(cz){var cap=part(acc,mBlk,D*.9,.003,D*.9,0,ay+D*.6,cz);cap.rotation.x=cz<zc?-.3:.3;});
-      part(acc,mBlk,.012,.012,.02,0,ay+D/2+.008,zc);}
-    else{part(acc,mBlk,.044,.002,.09,-.0,ay+.026,zc-L/2+.01);part(acc,mBlk,.003,.04,.09,-.022,ay,zc-L/2+.01);part(acc,mBlk,.003,.04,.09,.022,ay,zc-L/2+.01);cylO(tb,mScopeF,D*1.25,.03,0,ay,zc+L/2-.01);part(acc,mBlk,.01,.012,.02,0,ay+D/2+.008,zc+.02);}
-    part(acc,mBlk,.026,.02,.05,0,by+.01,zc-.05);part(acc,mBlk,.026,.02,.05,0,by+.01,zc+.05);
-    var ro=D/2+.005,rim=new THREE.Mesh(new THREE.TorusGeometry(ro*.9,ro*.11,12,48),mScopeRim);rim.position.set(0,ay,rz+.012);tb.add(rim);cylO(tb,mScopeRim,ro*1.7,.022,0,ay,rz+.001).scale.set(ro*1.7,ro*1.7,.022);
-    var rd=new THREE.Mesh(new THREE.PlaneGeometry(.005,.005),new THREE.MeshBasicMaterial({map:dotTexS,transparent:true,depthTest:false,depthWrite:false}));rd.position.set(0,ay,zc);rd.renderOrder=20;t.add(rd);
-    t.userData.ay=ay;t.userData.k1=(kk!==1);t.userData.tb=tb;t.userData.acc=acc;t.userData.rim=rim;t.userData.ro=ro;fit(t);o['x'+zz]=t;
+    var t=new THREE.Group();gun.add(t);var ay=by+.045,tb=new THREE.Group();t.add(tb);
+    var R=[.0165,.018,.018][zz-2],L=[.08,.092,.1][zz-2],rz=zc+L/2,fz=zc-L/2;
+    var rim=mkOptic(zz,tb,by,ay,zc,R,L,rz,fz);
+    mkReticle(zz,t,ay,rz-.004,R*.8);
+    var mask=new THREE.Mesh(OPG.disc,OPG.mask||(OPG.mask=new THREE.MeshBasicMaterial({colorWrite:false})));mask.scale.set(R*.8,R*.8,1);mask.position.set(0,ay,rz-.007);mask.renderOrder=-10;mask.visible=false;t.add(mask);t.userData.mask=mask;
+    t.userData.ay=ay;t.userData.k1=(kk!==1);t.userData.tb=tb;t.userData.rim=rim;t.userData.ro=R;fit(t);o['x'+zz]=t;
   });
+}
+/* ---- magnified optics: 2x boxy compact, 3x banded tube with flip caps, 4x prism sight with flared hood and fibre strip ---- */
+var OPG={},mFibre=new THREE.MeshBasicMaterial({color:0xd8352c}),mLensT=null;
+function opTube(par,mat,r1,r2,len,y,z){   /* open tube along the sight axis: r1 at the eye end, r2 at the far end */
+  var key=r1+'_'+r2+'_'+len,g=OPG[key];
+  if(!g){g=OPG[key]=new THREE.CylinderGeometry(r1,r2,len,28,1,true);g.rotateX(Math.PI/2);}
+  var m=new THREE.Mesh(g,mat);m.position.set(0,y,z);par.add(m);return m;
+}
+function opRing(par,mat,r,tube,y,z){var key='t'+r+'_'+tube,g=OPG[key]||(OPG[key]=new THREE.TorusGeometry(r,tube,10,40)),m=new THREE.Mesh(g,mat);m.position.set(0,y,z);par.add(m);return m;}
+function opKnob(par,axis,d,len,x,y,z){   /* knurled turret: axis 'x' sideways, 'y' upright */
+  var k=new THREE.Group();k.position.set(x,y,z);par.add(k);
+  if(axis==='x')k.rotation.y=Math.PI/2;else k.rotation.x=Math.PI/2;
+  var out=(axis==='x')?(x<0?-1:1):-1;
+  cyl(k,mAlu,d*.82,len,0,0,0);cyl(k,mScopeF,d,len*.55,0,0,out*len*.3);cyl(k,mAlu,d*.55,len*.2,0,0,out*len*.62);
+  for(var i=0;i<12;i++){var a=i/12*6.283;part(k,mBlk2,d*.09,d*.09,len*.56,Math.cos(a)*d*.49,Math.sin(a)*d*.49,out*len*.3).rotation.z=a;}
+  return k;
+}
+function mkOptic(zz,tb,by,ay,zc,R,L,rz,fz){
+  var body=zz===2?mSteel:(zz===3?mSteel2:mScopeF),bm=body.clone();bm.side=THREE.DoubleSide;
+  /* eyepiece: thick collar with a rounded lip */
+  opTube(tb,bm,R,R,.02,ay,rz-.01);opTube(tb,mScopeT,R*.8,R*.8,.014,ay,rz-.007);
+  var rim=opRing(tb,mScopeRim,R*.89,R*.11,ay,rz);opRing(tb,mBlk2,R*.79,R*.025,ay,rz+.001);opRing(tb,mBlk2,R,R*.045,ay,rz-.02);
+  /* tinted glass with darkening towards the edge */
+  if(!mLensT)mLensT=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:mkTex(128,128,function(g){var gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(110,190,215,.04)');gr.addColorStop(.68,'rgba(60,140,170,.09)');gr.addColorStop(.9,'rgba(8,30,40,.45)');gr.addColorStop(1,'rgba(0,0,0,.85)');g.fillStyle=gr;g.fillRect(0,0,128,128);})});
+  var glass=new THREE.Mesh(OPG.disc||(OPG.disc=new THREE.CircleGeometry(1,40)),mLensT);glass.scale.set(R*.8,R*.8,1);glass.position.set(0,ay,rz-.006);glass.renderOrder=18;tb.add(glass);
+  /* two mount feet on the rail */
+  var mh=ay-R-by;
+  function foot(z,w){part(tb,mBlk,w,mh+.004,.016,0,by+mh/2,z);part(tb,mAlu,w+.006,.006,.02,0,by+.004,z);}
+  if(zz===2){
+    opTube(tb,bm,R*.98,R*1.22,L-.02,ay,zc-.01);
+    part(tb,body,R*1.6,R*.36,.036,0,ay+R*1.14,rz-.032);part(tb,body,R*.34,R*1.3,.03,-R*1.14,ay-R*.1,rz-.032);part(tb,body,R*.34,R*1.3,.03,R*1.14,ay-R*.1,rz-.032);
+    opTube(tb,bm,R*1.3,R*1.3,.034,ay,fz+.017);opRing(tb,mScopeRim,R*1.23,R*.09,ay,fz);
+    opKnob(tb,'x',R*.8,.012,R*1.48,ay,zc);opKnob(tb,'x',R*.55,.009,-R*1.55,ay+R*.15,rz-.03);
+    part(tb,mBlk,R*1.5,.008,L*.7,0,by+mh-.002,zc);foot(rz-.022,R*1.2);foot(fz+.022,R*1.2);
+    cyl(tb,mAlu,.014,.008,0,by+.012,rz+.004).rotation.x=Math.PI/2;
+  }else if(zz===3){
+    opTube(tb,bm,R*.98,R*1.25,L-.02,ay,zc-.01);
+    [[rz-.036,1.06],[zc,1.15],[fz+.02,1.26]].forEach(function(q){opRing(tb,body,R*q[1],R*.09,ay,q[0]);});
+    opTube(tb,bm,R*1.32,R*1.32,.022,ay,fz+.011);opRing(tb,mScopeRim,R*1.25,R*.09,ay,fz);
+    [[rz-.04,-1.45],[fz+.002,-.3]].forEach(function(c){   /* flip caps folded open */
+      var hinge=new THREE.Group();hinge.position.set(0,ay+R*1.3,c[0]);hinge.rotation.x=c[1];tb.add(hinge);
+      cyl(hinge,body,R*1.9,.0035,0,R*.95,0);cyl(hinge,mBlk2,R*1.5,.001,0,R*.95,.0022);part(hinge,mBlk,R*.7,.006,.006,0,0,0);
+    });
+    opKnob(tb,'x',R*.95,.013,-R*1.5,ay,zc-.004);opKnob(tb,'y',R*.7,.008,0,ay+R*1.38,zc);
+    part(tb,mBlk,R*1.3,.009,L*.62,0,by+mh-.002,zc);foot(zc+.022,R*1.15);foot(zc-.022,R*1.15);
+    opKnob(tb,'x',.012,.01,R*.95,by+.008,zc+.022);
+  }else{
+    opTube(tb,bm,R*.98,R*1.1,.05,ay,rz-.044);part(tb,body,R*1.9,R*.34,.026,0,ay-R*1.14,zc);
+    opTube(tb,bm,R*1.1,R*1.45,.05,ay,fz+.022);opRing(tb,body,R*1.41,R*.1,ay,fz-.003);
+    part(tb,body,R*.3,R*1.7,.038,-R*1.22,ay,zc-.004);part(tb,body,R*.3,R*1.7,.038,R*1.22,ay,zc-.004);
+    var strip=part(tb,mFibre,.0035,.0035,.05,0,ay+R*1.38,fz+.026);strip.rotation.x=.09;
+    part(tb,body,.0026,.006,.052,-.0038,ay+R*1.34,fz+.026).rotation.x=.09;part(tb,body,.0026,.006,.052,.0038,ay+R*1.34,fz+.026).rotation.x=.09;
+    opKnob(tb,'y',R*.95,.012,0,ay+R*1.46,rz-.034);opKnob(tb,'x',R*.85,.012,-R*1.45,ay,rz-.034);
+    part(tb,mBlk,R*1.35,.01,L*.66,0,by+mh-.002,zc);foot(zc+.018,R*1.2);foot(zc-.022,R*1.2);
+    opKnob(tb,'x',.015,.011,R*1.05,by+.008,zc+.012);
+  }
+  return rim;
+}
+/* reticles made of real geometry just behind the eyepiece; r = clear radius of the glass */
+function mkReticle(zz,par,ay,z,r){
+  function M(c){return new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false,side:THREE.DoubleSide});}
+  var g=new THREE.Group();g.position.set(0,ay,z);par.add(g);
+  var ink=M(0x040506),w=r*.022;
+  function bar(m,x1,y1,x2,y2,th){var dx=x2-x1,dy=y2-y1,b=part(g,m,Math.hypot(dx,dy)*r,th||w,w*.5,(x1+x2)/2*r,(y1+y2)/2*r,0);b.rotation.z=Math.atan2(dy,dx);b.renderOrder=21;return b;}
+  function arc(m,rad,cy,from,len,th){var t=new THREE.Mesh(new THREE.TorusGeometry(rad*r,(th||w)/2,6,40,len),m);t.position.y=cy*r;t.rotation.z=from;t.renderOrder=21;g.add(t);}
+  function dot(m,x,y,d){var c=new THREE.Mesh(new THREE.SphereGeometry(d*r,10,8),m);c.position.set(x*r,y*r,0);c.renderOrder=22;g.add(c);}
+  var i;
+  if(zz===2){        /* lit ring and dot over a fine post */
+    var amber=M(0xff9b24);arc(amber,.2,0,0,6.2832,w*1.5);dot(amber,0,0,.035);
+    bar(amber,0,.2,0,.32,w*1.3);bar(amber,-.2,0,-.32,0,w*1.3);bar(amber,.2,0,.32,0,w*1.3);
+    bar(ink,0,-.36,0,-1,w*1.6);bar(ink,-1,0,-.46,0,w*1.2);bar(ink,.46,0,1,0,w*1.2);
+  }else if(zz===3){  /* twin drop lines, green pointer, side bars and a lower ranging arc */
+    var green=M(0x35ff55);
+    bar(ink,-.055,1,-.055,.13);bar(ink,.055,1,.055,.13);
+    var tri=new THREE.Shape();tri.moveTo(0,0);tri.lineTo(.075*r,.12*r);tri.lineTo(-.075*r,.12*r);
+    var tm=new THREE.Mesh(new THREE.ShapeGeometry(tri),green);tm.renderOrder=22;g.add(tm);dot(green,0,0,.016);
+    bar(ink,-1,0,-.34,0);bar(ink,.34,0,1,0);bar(ink,-.34,-.07,-.34,.07);bar(ink,.34,-.07,.34,.07);
+    bar(ink,-1,0,-.72,0,w*2.2);bar(ink,.72,0,1,0,w*2.2);
+    arc(ink,.42,-.82,.35,2.44);bar(ink,0,-.12,0,-.4);
+    for(i=0;i<4;i++){bar(ink,-.07+i*.008,-.52-i*.1,.07-i*.008,-.52-i*.1,w*.8);}
+  }else{             /* red chevron, split crosshair and a drop ladder */
+    var red=M(0xff3022);
+    bar(red,-.075,-.085,0,0,w*1.5);bar(red,0,0,.075,-.085,w*1.5);
+    bar(ink,-.72,0,-.22,0);bar(ink,.22,0,.72,0);
+    [-.72,-.22,.22,.72].forEach(function(x){bar(ink,x,-.04,x,.04);});
+    bar(ink,0,-.12,0,-.82);
+    [[-.25,.11],[-.42,.085],[-.58,.065],[-.72,.05]].forEach(function(q){bar(ink,-q[1],q[0],q[1],q[0],w*.85);dot(ink,q[1]+.06,q[0],.016);});
+    bar(ink,0,-.82,0,-1,w*3);
+  }
 }
 /* gloved hands: V = gripping a vertical pistol grip, H = cupping from below. Forearm sleeves run back toward the camera. */
 function mkHandV(parent){
@@ -3467,7 +3550,7 @@ function poseRifle(a,k,pitch,sw,gz){
   a.gun.quaternion.copy(PZ.qt).multiply(PZ.qg);
   var T=PZ.T.set(0,-.09,-.08).applyQuaternion(PZ.qg).add(G).applyQuaternion(PZ.qt);armReach(a.armL,a.elbL,T,-.9,-1,-.2);
   T=PZ.T.set(0,-.05,.22).applyQuaternion(PZ.qg).add(G).applyQuaternion(PZ.qt);armReach(a.armR,a.elbR,T,.4,-1,0);
-  a.head.rotation.set((.08-pitch*.6)*k,tw*.9,.17*k);
+  a.head.rotation.set((.03-pitch*.6)*k,tw*.9,.05*k);
   legsStance(a,sw,k);
 }
 /* knife: low guard, free hand up; raises and slashes on the attack */
@@ -3828,10 +3911,38 @@ function hurtPlayer(amount,ax,az){
 }
 
 /* ---------- pickups ---------- */
-var pickups=[],matHP=new THREE.MeshBasicMaterial({color:0x5fe3a1}),matAM=new THREE.MeshBasicMaterial({color:0x7fd6ff});
-for(var ki=0;ki<14;ki++){var pm=new THREE.Mesh(BOX,matHP);pm.scale.set(.42,.42,.42);pm.visible=false;scene.add(pm);pickups.push({m:pm,active:false,type:0,life:0,t:0,x:0,z:0});}
+var pickups=[];
+/* a hard-shell first aid case and a steel ammo can, lying on the ground with a faint marker ring */
+function mkSupply(type){
+  var g=new THREE.Group();
+  function M(c,o){var p={color:c};if(o)for(var k in o)p[k]=o[k];return new THREE.MeshLambertMaterial(p);}
+  function face(draw){return new THREE.MeshLambertMaterial({map:mkTex(128,64,draw),emissive:0x222222});}
+  var dk=M(0x1c1f1d),metal=M(0x8a9095,{emissive:0x14171a});
+  if(!type){
+    var shell=M(0x2f7d4a,{emissive:0x0a1f10}),white=M(0xf1f3ee,{emissive:0x333333});
+    part(g,shell,.42,.13,.3,0,.07,0);part(g,shell,.42,.045,.3,0,.165,0);part(g,dk,.425,.012,.305,0,.139,0);
+    part(g,white,.15,.008,.05,0,.19,0);part(g,white,.05,.008,.15,0,.19,0);   /* white cross on green: first aid */
+    part(g,white,.09,.028,.006,0,.075,.153);part(g,white,.028,.09,.006,0,.075,.153);
+    [-.13,.13].forEach(function(x){part(g,metal,.04,.05,.012,x,.135,.154);part(g,dk,.05,.02,.02,x,.155,-.158);});
+    part(g,dk,.16,.022,.022,0,.1,-.175);part(g,dk,.022,.022,.03,-.07,.1,-.158);part(g,dk,.022,.022,.03,.07,.1,-.158);
+  }else{
+    var od=M(0x56603a,{emissive:0x10120a}),od2=M(0x454e2f,{emissive:0x0c0e07});
+    part(g,od,.36,.21,.17,0,.11,0);part(g,od2,.38,.035,.19,0,.232,0);part(g,dk,.362,.008,.172,0,.211,0);
+    part(g,od2,.37,.014,.178,0,.012,0);
+    part(g,metal,.18,.012,.02,0,.283,0);part(g,metal,.012,.035,.02,-.088,.262,0);part(g,metal,.012,.035,.02,.088,.262,0);
+    part(g,metal,.015,.08,.06,.19,.19,0);
+    var label=face(function(c){c.fillStyle='#56603a';c.fillRect(0,0,128,64);c.fillStyle='#e8c84a';c.font='700 22px monospace';c.textAlign='center';c.fillText('5.56 MM',64,27);c.font='700 14px monospace';c.fillText('840 RDS  BALL',64,48);c.fillRect(10,56,108,3);});
+    [1,-1].forEach(function(k){var pl=new THREE.Mesh(new THREE.PlaneGeometry(.32,.16),label);pl.position.set(0,.11,k*.0862);pl.rotation.y=k<0?Math.PI:0;g.add(pl);});
+    var brass=M(0xc9a13c,{emissive:0x2a2008}),tip=M(0x9a5a30,{emissive:0x1a0c04});
+    [[.02,.15,.3],[.09,.165,-.2],[-.07,.145,1.2],[.14,.13,.7]].forEach(function(c){var k=new THREE.Group();k.position.set(c[0],.012,c[1]);k.rotation.y=c[2];g.add(k);cyl(k,brass,.022,.075,0,0,0);cyl(k,brass,.025,.006,0,0,.038);cyl(k,tip,.014,.028,0,0,-.05);});
+  }
+  var ring=new THREE.Mesh(new THREE.RingGeometry(.34,.4,28),new THREE.MeshBasicMaterial({color:type?0x7fd6ff:0x5fe3a1,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=.015;g.add(ring);
+  return g;
+}
+for(var ki=0;ki<14;ki++){var pm=new THREE.Group(),p0_=mkSupply(0),p1_=mkSupply(1);pm.add(p0_);pm.add(p1_);pm.visible=false;scene.add(pm);pickups.push({m:pm,kind:[p0_,p1_],active:false,type:0,life:0,t:0,x:0,z:0});}
 function dropPickup(x,z,type){
-  for(var i=0;i<pickups.length;i++)if(!pickups[i].active){var p=pickups[i];p.active=true;p.type=type;p.life=24;p.x=x;p.z=z;p.t=Math.random()*6;p.m.material=type?matAM:matHP;p.m.visible=true;return;}
+  for(var i=0;i<pickups.length;i++)if(!pickups[i].active){var p=pickups[i];p.active=true;p.type=type;p.life=24;p.x=x;p.z=z;p.t=Math.random()*6;p.kind[0].visible=!type;p.kind[1].visible=!!type;p.m.rotation.set(0,Math.random()*6.283,0);p.m.visible=true;return;}
 }
 function updatePickups(dt){
   for(var i=0;i<pickups.length;i++){
@@ -3843,7 +3954,7 @@ function updatePickups(dt){
       else{wr_[0]=Math.min(WEAPONS[0].maxRes,wr_[0]+45);wr_[1]=Math.min(WEAPONS[1].maxRes,wr_[1]+8);wr_[2]=Math.min(WEAPONS[2].maxRes,wr_[2]+60);wr_[3]=Math.min(WEAPONS[3].maxRes,wr_[3]+5);if(own[10])wr_[10]=Math.min(WEAPONS[10].maxRes,wr_[10]+60);if(own[5])wr_[5]=Math.min(WEAPONS[5].maxRes,wr_[5]+60);if(own[9])wr_[9]=Math.min(WEAPONS[9].maxRes,wr_[9]+14);if(own[6]&&wm_[6]+wr_[6]<RMAX)wr_[6]++;if(own[7])wr_[7]=Math.min(WEAPONS[7].maxRes,wr_[7]+1);if(own[8]&&wm_[8]+wr_[8]+(GRS.cook?1:0)<GRN.max)wr_[8]++;toast('+ 탄약',900);}
       sfx('pick');p.active=false;p.m.visible=false;continue;
     }
-    p.m.position.set(p.x,groundY(p.x,p.z)+.7+Math.sin(p.t*3)*.12,p.z);p.m.rotation.y=p.t*2;p.m.rotation.x=.4;
+    p.m.position.set(p.x,groundY(p.x,p.z),p.z);
     p.m.visible=p.life>4||Math.floor(p.t*8)%2===0;
   }
 }
@@ -6178,7 +6289,8 @@ function visual(dt,alpha){
     if(rlq)vm.rotation.set(vm.rotation.x+rlq[2]*rlk,vm.rotation.y+rlq[3]*rlk,vm.rotation.z+rlq[4]*rlk);
     var scz=wv.scope?wv.zoom:0;
     if(scz){var st=sightG[cur]&&sightG[cur]['x'+scz];
-      if(st&&st.userData.tb&&!st.userData.k1){vm.updateMatrixWorld(true);st.userData.rim.getWorldPosition(_v2);var ps=st.parent.matrixWorld.getMaxScaleOnAxis(),dzT=st.userData.ro*ps/(.66*Math.tan(26*Math.PI/180)),sk=ss(0,.9,P.ads);
+    if(st&&st.userData.mask)st.userData.mask.visible=P.ads>.75;
+      if(st&&st.userData.tb&&!st.userData.k1){vm.updateMatrixWorld(true);st.userData.rim.getWorldPosition(_v2);var ps=st.parent.matrixWorld.getMaxScaleOnAxis(),dzT=st.userData.ro*ps/(.46*Math.tan(26*Math.PI/180)),sk=ss(0,.9,P.ads);
         vm.position.x-=_v2.x*sk;vm.position.y-=_v2.y*sk;vm.position.z+=(-dzT-_v2.z)*sk;}}
     rpgRound.visible=wm_[6]>0||(cur===6&&P.reloading&&rpn>.5);
     if(cur===8)grVM(dt,rpn);
