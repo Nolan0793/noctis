@@ -3415,14 +3415,15 @@ function buildEnemy(){
   var legL=new THREE.Group(),legR=new THREE.Group(),armL=new THREE.Group(),armR=new THREE.Group(),gunG=new THREE.Group();
   var torso=new THREE.Group(),head=new THREE.Group(),kneeL=new THREE.Group(),kneeR=new THREE.Group();   /* joints: hips, neck, knees (used by the death fall) */
   g.rotation.order='YXZ';torso.position.set(0,.88,0);head.position.set(0,.68,0);
-  legL.position.set(-.12,.88,0);legR.position.set(.12,.88,0);armL.position.set(-.33,.57,0);armR.position.set(.33,.57,0);gunG.position.set(.1,.32,.36);
+  legL.position.set(-.12,.88,0);legR.position.set(.12,.88,0);armL.position.set(-.3,.57,0);armR.position.set(.3,.57,0);gunG.position.set(.1,.32,.36);
   g.add(legL);g.add(legR);g.add(torso);torso.add(head);torso.add(armL);torso.add(armR);torso.add(gunG);
   [[legL,kneeL],[legR,kneeR]].forEach(function(q){var l=q[0],k=q[1];k.position.set(0,-.4,0);l.add(k);
     part(l,pantsM,.17,.42,.2,0,-.2,0);part(l,vestM,.19,.07,.22,0,-.05,0);
     part(k,pantsM,.168,.42,.198,0,-.2,0);part(k,mBoot,.19,.12,.3,0,-.42,.04);part(k,helmM,.19,.13,.23,0,.02,.03);});
-  [armL,armR].forEach(function(a){part(a,bodyM,.13,.6,.14,0,-.3,0);part(a,skinM,.1,.1,.1,0,-.65,0);});
-  var knife=part(armR,mKnife,.03,.22,.03,0,-.78,.02);
-  var nade=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),mOlive);nade.scale.set(1,1.15,1);nade.position.set(0,-.78,.03);armR.add(nade);nade.visible=false;
+  var elbL=new THREE.Group(),elbR=new THREE.Group();
+  [[armL,elbL],[armR,elbR]].forEach(function(q){var a=q[0],el=q[1];el.position.set(0,-.3,0);a.add(el);part(a,bodyM,.13,.33,.14,0,-.15,0);part(el,bodyM,.115,.3,.125,0,-.14,0);part(el,skinM,.1,.1,.1,0,-.34,0);});
+  var knife=part(elbR,mKnife,.03,.22,.03,0,-.47,.02);
+  var nade=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),mOlive);nade.scale.set(1,1.15,1);nade.position.set(0,-.47,.03);elbR.add(nade);nade.visible=false;
   part(torso,bodyM,.5,.58,.26,0,.32,0);
   part(torso,vestM,.54,.4,.31,0,.38,0);
   var pack=part(torso,vestM,.36,.4,.18,0,.37,-.24);
@@ -3435,13 +3436,54 @@ function buildEnemy(){
   part(torso,vestM,.2,.12,.1,0,.62,.12);
   part(gunG,mMetal,.07,.1,.52,0,0,0);part(gunG,mBoot,.05,.09,.22,0,-.01,-.34);part(gunG,mMetal,.04,.04,.1,0,.09,.08);part(gunG,mMetal,.03,.03,.3,0,.012,.4);part(gunG,mMetal,.06,.14,.06,0,-.1,-.06);
   g.visible=false;scene.add(g);
-  return {g:g,bodyM:bodyM,pantsM:pantsM,vestM:vestM,skinM:skinM,helmM:helmM,eyeM:eyeM,mats:[bodyM,pantsM,vestM,skinM,helmM],legL:legL,legR:legR,armL:armL,armR:armR,gun:gunG,knife:knife,nade:nade,pack:pack,torso:torso,head:head,kneeL:kneeL,kneeR:kneeR,D:null};
+  return {g:g,bodyM:bodyM,pantsM:pantsM,vestM:vestM,skinM:skinM,helmM:helmM,eyeM:eyeM,mats:[bodyM,pantsM,vestM,skinM,helmM],legL:legL,legR:legR,armL:armL,armR:armR,elbL:elbL,elbR:elbR,aimK:0,kick:0,gun:gunG,knife:knife,nade:nade,pack:pack,torso:torso,head:head,kneeL:kneeL,kneeR:kneeR,D:null};
 }
+/* ---------- stances: two-bone arms reach for the rifle or knife ---------- */
+var PZ={down:new THREE.Vector3(0,-1,0),Y:new THREE.Vector3(0,1,0),S:new THREE.Vector3(),T:new THREE.Vector3(),u:new THREE.Vector3(),p:new THREE.Vector3(),E:new THREE.Vector3(),f:new THREE.Vector3(),G:new THREE.Vector3(),q:new THREE.Quaternion(),qt:new THREE.Quaternion(),qg:new THREE.Quaternion(),eu:new THREE.Euler(0,0,0,'YXZ')};
+/* hand to target T (torso coords); the elbow swings towards the pole */
+function armReach(arm,elb,T,px,py,pz){
+  var L1=.3,L2=.34,u=PZ.u.copy(T).sub(arm.position),d=Math.max(.08,Math.min(L1+L2-.004,u.length()));u.normalize();
+  var a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a)),p=PZ.p.set(px,py,pz);
+  p.addScaledVector(u,-p.dot(u)).normalize();
+  var E=PZ.E.copy(u).multiplyScalar(a).addScaledVector(p,h);   /* elbow, relative to the shoulder */
+  arm.quaternion.setFromUnitVectors(PZ.down,PZ.f.copy(E).normalize());
+  var f=PZ.f.copy(u).multiplyScalar(d).sub(E).normalize();
+  elb.quaternion.setFromUnitVectors(PZ.down,f.applyQuaternion(PZ.q.copy(arm.quaternion).invert()));
+}
+function legsStance(a,sw,k){
+  var still=k*Math.max(0,1-Math.abs(sw)*5);   /* planted, one foot forward, knees soft */
+  a.legL.rotation.x=sw+.2*still;a.legR.rotation.x=-sw-.27*still;
+  a.kneeL.rotation.x=Math.max(0,-sw)*.9+.08*still;a.kneeR.rotation.x=Math.max(0,sw)*.9+.34*still;
+}
+/* rifle: k=0 carried low and ready, k=1 stock in the shoulder, cheek on the sights */
+function poseRifle(a,k,pitch,sw,gz){
+  var tw=.2+.27*k,kick=a.kick,aim=pitch*k-.65*(1-k),yaw=.42*(1-k);
+  a.torso.rotation.set(.04+.08*k-kick*.5,-tw,0);
+  PZ.qt.setFromAxisAngle(PZ.Y,tw);   /* body coords to torso coords */
+  PZ.qg.setFromEuler(PZ.eu.set(-aim-kick*.9,yaw,0));
+  var G=PZ.G.set(0,.02*k-.19*(1-k),.38*k+.3*(1-k)+.2*((gz||1)-1)-kick*.45).applyQuaternion(PZ.q.setFromEuler(PZ.eu.set(-pitch*k,0,0)));
+  G.x+=-.1*k-.02*(1-k);G.y+=.62;
+  a.gun.position.copy(G).applyQuaternion(PZ.qt);
+  a.gun.quaternion.copy(PZ.qt).multiply(PZ.qg);
+  var T=PZ.T.set(0,-.09,-.08).applyQuaternion(PZ.qg).add(G).applyQuaternion(PZ.qt);armReach(a.armL,a.elbL,T,-.9,-1,-.2);
+  T=PZ.T.set(0,-.05,.22).applyQuaternion(PZ.qg).add(G).applyQuaternion(PZ.qt);armReach(a.armR,a.elbR,T,.4,-1,0);
+  a.head.rotation.set((.08-pitch*.6)*k,tw*.9,.17*k);
+  legsStance(a,sw,k);
+}
+/* knife: low guard, free hand up; raises and slashes on the attack */
+function poseKnife(a,sw,strike){
+  a.torso.rotation.set(.2,.15,0);a.head.rotation.set(-.16,-.15,0);
+  var T=PZ.T.set(.2+.04*strike,.34+.6*strike,.4-.22*strike-sw*.2);armReach(a.armR,a.elbR,T,1,-.6,-.3);
+  T=PZ.T.set(-.13,.46,.34+sw*.2);armReach(a.armL,a.elbL,T,-1,-.8,-.2);
+  legsStance(a,sw,1);
+}
+/* world position of the rifle's muzzle, for tracers and flash */
+function gunMuzzle(a){a.g.updateMatrixWorld(true);return a.gun.localToWorld(new THREE.Vector3(0,.012,.57));}
 /* ---------- death: hit jolt, knees give, fall under gravity, bounce, limbs settle, rifle clatters away ---------- */
 var deathSrc=null;
 function resetPose(a){
   a.torso.rotation.set(0,0,0);a.torso.position.y=.88;a.head.rotation.set(0,0,0);a.kneeL.rotation.x=0;a.kneeR.rotation.x=0;
-  a.legL.position.y=.88;a.legR.position.y=.88;a.legL.rotation.set(0,0,0);a.legR.rotation.set(0,0,0);a.armL.rotation.set(0,0,0);a.armR.rotation.set(0,0,0);a.g.rotation.x=0;a.g.rotation.z=0;
+  a.legL.position.y=.88;a.legR.position.y=.88;a.legL.rotation.set(0,0,0);a.legR.rotation.set(0,0,0);a.armL.rotation.set(0,0,0);a.armR.rotation.set(0,0,0);a.elbL.rotation.set(0,0,0);a.elbR.rotation.set(0,0,0);a.aimK=0;a.kick=0;a.g.rotation.x=0;a.g.rotation.z=0;
   if(a.gun.parent!==a.torso){a.torso.add(a.gun);a.gun.position.set(.1,.32,.36);a.gun.rotation.set(0,0,0);a.gun.scale.set(1,1,a.gz||1);}
   a.D=null;
 }
@@ -3461,7 +3503,7 @@ function startDeath(a,x,z,s,src,head){
   var armEnd=function(){return Math.random()<.35?rnd(-3.05,-2.75):rnd(-.12,.05);};
   var y0=a.g.rotation.y,dy=Math.atan2(Math.sin(yaw-y0),Math.cos(yaw-y0));
   var d={t:0,style:style,head:head,y0:y0,dy:dy,x:x,z:z,thud:false,
-    al:a.armL.rotation.x,ar:a.armR.rotation.x,alx:armEnd(),arx:armEnd(),alz:-rnd(.1,1.0),arz:rnd(.1,1.0),
+    al:-.9,ar:-.9,qL:a.armL.quaternion.clone(),qR:a.armR.quaternion.clone(),eL:a.elbL.quaternion.clone(),eR:a.elbR.quaternion.clone(),tw:a.torso.rotation.y,alx:armEnd(),arx:armEnd(),alz:-rnd(.1,1.0),arz:rnd(.1,1.0),
     kl:rnd(.05,.25),kr:rnd(.1,.75),ll:rnd(.04,.22),hy:rnd(-.9,.9),hz:rnd(-.5,.5),fly:blast?rnd(.9,1.8):0,gun:null};
   if(Math.random()<.5){var t_=d.kl;d.kl=d.kr;d.kr=t_;}
   if(d.fly){var fx=x-Math.sin(yaw)*d.fly,fz=z-Math.cos(yaw)*d.fly;if(collides((x+fx)/2,(z+fz)/2,.2)||collides(fx,fz,.2)||!fallClear(fx,fz,yaw,false,s))d.fly=0;}
@@ -3498,8 +3540,11 @@ function deathStep(a,dt,gy,s,sy){
   a.legL.rotation.z=ll;a.legR.rotation.z=lr;
   a.legL.position.y=a.legR.position.y=a.torso.position.y=.88-drop;a.torso.rotation.x=tx;
   var m=ss(.02,hit,t),flail=Math.sin(t*15)*(d.style==='blast'?.9:.35)*(1-ss(hit-.3,hit,t))*ss(0,.1,t);
-  a.armL.rotation.x=d.al+(d.alx-d.al)*m+flail;a.armR.rotation.x=d.ar+(d.arx-d.ar)*m-flail;
-  a.armL.rotation.z=d.alz*ss(.05,hit*.8,t);a.armR.rotation.z=d.arz*ss(.05,hit*.8,t);
+  var go=ss(0,.22,t);   /* arms come off the weapon */
+  [[a.armL,d.qL,d.al+(d.alx-d.al)*m+flail,d.alz],[a.armR,d.qR,d.ar+(d.arx-d.ar)*m-flail,d.arz]].forEach(function(q){
+    q[0].rotation.set(q[2],0,q[3]*ss(.05,hit*.8,t));PZ.qt.copy(q[0].quaternion);q[0].quaternion.copy(q[1]).slerp(PZ.qt,go);});
+  PZ.qg.setFromEuler(PZ.eu.set(-.35,0,0));a.elbL.quaternion.copy(d.eL).slerp(PZ.qg,go);a.elbR.quaternion.copy(d.eR).slerp(PZ.qg,go);
+  a.torso.rotation.y=d.tw*(1-go);a.torso.rotation.z=0;
   var hl=ss(hit-.15,hit+.2,t);
   a.head.rotation.set((d.head?-.9:-.45)*jolt-(d.style==='back'?.35*ss(0,.1,t)*(1-hl):0),d.hy*hl,d.hz*ss(.1,hit,t));
   g.rotation.x=th;g.scale.set(s,sy+(s-sy)*turn,s);
@@ -3742,10 +3787,13 @@ function updateEnemy(e,dt){
   var winding=e.wind>0||e.melee>0;
   e.eyeM.color.setHex(winding&&Math.sin(e.t*40)>0?0xffffff:def.eye);
   var sw=Math.sin(e.t*(4+def.speed*1.3))*Math.min(1,ml)*Math.min(1,speedMul)*.85;
-  e.legL.rotation.x=sw;e.legR.rotation.x=-sw;
-  if(def.melee){e.armL.rotation.x=-sw*1.1;e.armR.rotation.x=winding?-2.4:sw*1.1;}
-  else if(def.nade){e.armR.rotation.x=winding?-2.7:-.9;e.armL.rotation.x=-.5;}
-  else{e.armR.rotation.x=-1.35;e.armL.rotation.x=-1.5;}
+  e.kick*=Math.exp(-dt*16);
+  if(def.melee)poseKnife(e,sw,winding?1:0);
+  else if(def.nade){e.legL.rotation.x=sw;e.legR.rotation.x=-sw;e.armR.rotation.x=winding?-2.7:-.9;e.armL.rotation.x=-.5;}
+  else{
+    var ready=e.wind>0||e.burstLeft>0||e.los;e.aimK+=((ready?1:0)-e.aimK)*Math.min(1,dt*7);
+    poseRifle(e,e.aimK,Math.max(-.8,Math.min(.8,Math.atan2(P.y+1.35-(e.gy+1.45*e.s*e.h),Math.max(1,dist)))),sw,e.gz);
+  }
   e.h+=((e.crouch?.74:1)-e.h)*Math.min(1,dt*10);
   e.g.scale.set(e.s,e.s*e.h,e.s);
   e.gy=groundY(e.x,e.z);e.g.position.set(e.x,e.gy+(e.rise-1)*2+Math.abs(sw)*.04,e.z);
@@ -3762,6 +3810,7 @@ function enemyShot(e,idx){
   chance=Math.max(.15,Math.min(.95,chance));
   var hit=los&&Math.random()<chance;
   var k=hit?0:1,jx=(Math.random()-.5)*2*k,jy=(Math.random()-.5)*.9*k,jz=(Math.random()-.5)*2*k;
+  var mz=gunMuzzle(e);ex=mz.x;ey=mz.y;ez=mz.z;e.kick=.07;
   tracer(ex,ey,ez,tx+jx,ty+jy-.2,tz+jz,e.type==='heavy'?0xff3a4a:0xffa04a,.07,.12);flash3(ex,ey,ez,3);worldFlash(ex,ey,ez,.55);smoke(ex,ey,ez,1,.4,.15,.15,.14,.7,.4);
   if(hit)hurtPlayer(def.dmg,ex,ez);
 }
@@ -4418,12 +4467,10 @@ function mpTick(dt){
       if(av.D){resetPose(av);av.eyeM.color.setHex(0xff8a3d);}
       r.dieT=0;g.rotation.set(0,r.cyaw+Math.PI,0);
       var swing=Math.sin((r.phase+=dt*Math.min(12,r.spd*1.7)))*Math.min(.7,r.spd*.12);
-      av.legL.rotation.x=swing;av.legR.rotation.x=-swing;
       var knf=r.w===4;
       av.knife.visible=knf;av.gun.visible=!knf;av.pack.visible=!knf;
-      if(knf){av.armL.rotation.x=-swing*.8;av.armR.rotation.x=swing*.8-(r.shotAnim>0?1.1:0);}
-      else{av.armL.rotation.x=-1.35-r.pitch*.9;av.armR.rotation.x=-1.5-r.pitch*.9;av.gun.rotation.x=-r.pitch*.9-(r.shotAnim>0?.06:0);}
-      av.armL.rotation.z=0;av.armR.rotation.z=0;
+      if(knf)poseKnife(av,swing,r.shotAnim>0?1:0);
+      else{av.kick=r.shotAnim>0?.06:0;poseRifle(av,1,Math.max(-1,Math.min(1,r.pitch*.9)),swing,1);}
       av.tag.visible=true;
     }else{
       if(!av.D){var fy=r.cyaw+Math.PI;av.gz=1;g.rotation.y=fy;startDeath(av,r.cx,r.cz,1,{x:r.cx+Math.sin(fy)*3,z:r.cz+Math.cos(fy)*3},false);}
@@ -5251,6 +5298,7 @@ function sniperShot(e){
   if(!P.onGround)chance=Math.min(chance,.05);
   var hit=sniperLOS(e.x,e.gy+1.45*e.s,e.z)&&Math.random()<chance;
   var k=hit?0:1,jx=(Math.random()-.5)*5*k,jy=(Math.random()-.5)*2*k,jz=(Math.random()-.5)*5*k;
+  var mz=gunMuzzle(e);ex=mz.x;ey=mz.y;ez=mz.z;e.kick=.1;
   tracer(ex,ey,ez,tx+jx,ty+jy-.2,tz+jz,0xff5a3a,.09,.18);flash3(ex,ey,ez,4);worldFlash(ex,ey,ez,.75);smoke(ex,ey,ez,1,.4,.15,.15,.14,.7,.4);
   if(hit)hurtPlayer(def.dmg,ex,ez);
 }
@@ -5272,7 +5320,7 @@ function updateSniper(e,dt){
   e.face+=da*Math.min(1,dt*6);e.g.rotation.y=e.face;
   e.h+=(.85-e.h)*Math.min(1,dt*8);
   e.eyeM.color.setHex(e.wind>0&&Math.sin(e.t*40)>0?0xffffff:def.eye);
-  e.legL.rotation.x=0;e.legR.rotation.x=0;e.armR.rotation.x=-1.35;e.armL.rotation.x=-1.5;
+  e.kick*=Math.exp(-dt*16);e.aimK+=(((e.slos||e.wind>0)?1:0)-e.aimK)*Math.min(1,dt*6);poseRifle(e,e.aimK,Math.max(-.8,Math.min(.8,Math.atan2(P.y+1.35-(e.gy+1.45*e.s),Math.max(1,Math.hypot(P.x-e.x,P.z-e.z))))),0,e.gz);
   e.g.scale.set(e.s,e.s*e.h,e.s);
   e.g.position.set(e.x,e.gy+(e.rise-1)*2,e.z);
   var fl=e.flash>0;if(fl)e.flash-=dt;
