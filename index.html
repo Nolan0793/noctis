@@ -1761,8 +1761,8 @@ function raySource(){
   _rv.copy(camera.position).addScaledVector(ENV.moonDir,100).project(camera);
   if(_rv.z>=1||_rv.z<=-1)return RAY;
   var edge=Math.max(Math.abs(_rv.x),Math.abs(_rv.y));
-  RAY.amt=skyMat.uniforms.uMoonAmt.value*(1-skyMat.uniforms.uSunAmt.value)*(1-smoothstep01(1,1.8,edge))*(1-ENV.indoor*.6)*.55;
-  RAY.scr.set(_rv.x*.5+.5,_rv.y*.5+.5);RAY.thr=.3;RAY.col=0x9fb8e6;return RAY;
+  RAY.amt=skyMat.uniforms.uMoonAmt.value*(1-skyMat.uniforms.uSunAmt.value)*(1-smoothstep01(1,1.8,edge))*(1-ENV.indoor*.6)*.14;   /* moonlight: only a faint, soft shaft */
+  RAY.scr.set(_rv.x*.5+.5,_rv.y*.5+.5);RAY.thr=.55;RAY.col=0x9fb8e6;return RAY;
 }
 
 /* ---- wet surfaces: darker, glossier ---- */
