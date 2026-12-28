@@ -2492,6 +2492,7 @@ var mBlk2=new THREE.MeshPhongMaterial({color:0x0b0c0e,shininess:25,specular:0x1c
 var mAlu=new THREE.MeshPhongMaterial({color:0x2a2e33,shininess:70,specular:0x59616b});
 var mSteel=new THREE.MeshPhongMaterial({color:0x23282c,shininess:45,specular:0x505860});
 var mSteel2=new THREE.MeshPhongMaterial({color:0x32383d,shininess:60,specular:0x66707a});
+var mLens=new THREE.MeshPhongMaterial({color:0x12243a,shininess:120,specular:0x9fc4ff}),mEdge=new THREE.MeshPhongMaterial({color:0x4a5259,shininess:90,specular:0x8c99a6});
 var mBrass=new THREE.MeshPhongMaterial({color:0xc9a13c,shininess:90,specular:0xfff0b0});
 var mCopper=new THREE.MeshPhongMaterial({color:0x8a4b2a,shininess:50,specular:0x553322});
 var mOlive=new THREE.MeshPhongMaterial({color:0x4f5a3a,shininess:12,specular:0x1a1f12});
@@ -2531,6 +2532,10 @@ function addRedDot(grp,baseY,z,ds){
   /* one thick frame with a single glass pane; side walls bow outward a little like a real reflex sight, dot sits on the pane */
   var y0=baseY+.012,h=.06;
   part(grp,mSight,.066,.012,.06,0,baseY+.006,z);
+  [-1,1].forEach(function(q){part(grp,mSteel2,.006,.01,.064,q*.035,baseY+.004,z);[-.018,.018].forEach(function(d){part(grp,mAlu,.003,.005,.006,q*.0385,baseY+.004,z+d);});
+    part(grp,mSteel2,.008,.008,.014,q*.028,baseY+.0135,z+.02);part(grp,mAlu,.004,.004,.001,q*.028,baseY+.0135,z+.0285);});
+  part(grp,mBlk2,.014,.004,.012,0,baseY+.0135,z+.022);part(grp,mAlu,.004,.0025,.004,-.003,baseY+.016,z+.022);part(grp,mAlu,.004,.0025,.004,.003,baseY+.016,z+.022);
+  part(grp,mSteel2,.05,.002,.062,0,baseY+.0005,z);
   var sh=dShape(.078,.068,.012,.005,-.007);sh.holes.push(dShape(.066,.06,.008,.004,-.005,new THREE.Path()));
   var fg=new THREE.ExtrudeGeometry(sh,{depth:.016,bevelEnabled:false});fg.translate(0,0,-.008);
   var fr=new THREE.Mesh(fg,mSight);fr.position.set(0,y0,z);grp.add(fr);
@@ -2700,7 +2705,10 @@ function mkStanag(){
   var lo=part(m,mBlk2,.027,.085,.062,0,-.158,-.02);lo.rotation.x=.2;
   part(m,mBlk,.029,.004,.064,0,-.03,0);part(m,mBlk,.029,.004,.064,0,-.08,0);
   var fp=part(m,mAlu,.03,.01,.068,0,-.2,-.028);fp.rotation.x=.2;
-  var ex=part(m,mBlk2,.029,.07,.064,0,-.236,-.036);ex.rotation.x=.2;ex.visible=false;m.ext=ex;
+  var ex=new THREE.Group();ex.position.set(0,-.236,-.036);ex.rotation.x=.2;m.add(ex);ex.visible=false;m.ext=ex;
+  part(ex,mBlk2,.029,.07,.064,0,0,0);[-.018,.018].forEach(function(q){part(ex,mSteel,.0315,.064,.007,0,0,q);});
+  [-.018,.002,.022].forEach(function(q){part(ex,mBrass,.0325,.006,.006,0,q,0);});
+  part(ex,mAlu,.033,.013,.072,0,-.04,0);part(ex,mEdge,.034,.003,.073,0,-.033,0);part(ex,mBlk,.026,.006,.056,0,-.049,0);
   return m;
 }
 var rMag=mkStanag();rMag.position.set(0,-.032,-.06);rifle.add(rMag);
@@ -2774,7 +2782,11 @@ part(pkm,mSteel2,.06,.024,.1,0,.047,.19);                   // dot mount
 function mkAmmo(parent){
   var a=new THREE.Group();parent.add(a);
   part(a,mOlive,.09,.11,.175,.088,-.095,.02);part(a,mSteel2,.092,.012,.178,.088,-.04,.02);part(a,mBlk,.02,.03,.1,.136,-.075,.02);part(a,mSteel,.03,.04,.05,.05,-.06,.02);
-  var ex=part(a,mOlive,.09,.07,.175,.088,-.17,.02);ex.visible=false;a.ext=ex;
+  var ex=new THREE.Group();a.add(ex);ex.visible=false;a.ext=ex;
+  part(ex,mOlive,.09,.07,.175,.088,-.17,.02);part(ex,mSteel2,.093,.006,.178,.088,-.137,.02);part(ex,mSteel,.096,.01,.181,.088,-.208,.02);
+  [-.055,0,.055].forEach(function(q){part(ex,mOlive,.096,.056,.012,.088,-.17,.02+q);});
+  [-.066,.106].forEach(function(z){part(ex,mSteel2,.094,.066,.006,.088,-.17,z);});
+  part(ex,mAlu,.006,.026,.028,.136,-.14,.02);part(ex,mEdge,.007,.006,.032,.137,-.128,.02);
   var bp=[[.027,.0445],[.0135,.0445],[0,.0445],[-.0135,.0445],[-.027,.0445],[.04,.0445],[.052,.041],[.063,.034],[.073,.025],[.081,.014],[.086,.002],[.088,-.012]];
   bp.forEach(function(q){cyl(a,mBrass,.0115,.05,q[0],q[1],-.04);cyl(a,mCopper,.009,.022,q[0],q[1],-.076);});
   return a;
@@ -2789,6 +2801,7 @@ var akG=new THREE.Group();
 part(akG,mSteel,.07,.066,.36,0,0,-.04);                     // receiver
 part(akG,mSteel2,.06,.016,.32,0,.041,-.05);                 // dust cover
 part(akG,mBlk2,.05,.02,.07,0,-.05,-.02);                    // magazine well
+part(akG,mSteel,.062,.056,.075,0,-.004,-.245);part(akG,mSteel2,.064,.006,.02,0,.027,-.262);   // front trunnion joining receiver and handguard
 part(akG,mStock,.05,.075,.3,0,-.01,.3);                     // wooden stock
 part(akG,mBlk2,.052,.08,.02,0,-.01,.46);                    // butt plate
 var akGrip=part(akG,mBlk2,.04,.11,.05,0,-.095,.1);akGrip.rotation.x=-.3;
@@ -2805,7 +2818,9 @@ function mkAkMag(parent){var m=new THREE.Group();parent.add(m);
   part(m,mBlk,.05,.1,.05,0,-.05,0);                         // upper body
   var lo=new THREE.Group();lo.position.set(0,-.1,0);lo.rotation.x=.28;m.add(lo);   // curved lower body
   part(lo,mBlk,.05,.1,.05,0,-.05,0);m.band=part(lo,mAlu,.052,.008,.052,0,-.1,0);
-  var ex=new THREE.Group();lo.add(ex);m.ext=ex;ex.visible=false;part(ex,mBlk,.05,.07,.05,0,-.135,0);part(ex,mAlu,.052,.008,.052,0,-.17,0);
+  var ex=new THREE.Group();lo.add(ex);m.ext=ex;ex.visible=false;part(ex,mBlk,.05,.07,.05,0,-.135,0);
+  [-.014,.014].forEach(function(q){part(ex,mSteel2,.054,.068,.006,0,-.134,q);});part(ex,mBlk2,.052,.006,.052,0,-.102,0);
+  part(ex,mSteel,.056,.012,.058,0,-.174,0);part(ex,mEdge,.057,.003,.059,0,-.167,0);part(ex,mBlk2,.04,.006,.044,0,-.182,0);
   return m;}
 var akMagA=mkAkMag(akG),akMagB=mkAkMag(akG);akMagA.position.set(0,-.03,-.03);akMagB.visible=false;
 var akHandL=mkHandH(akG);akHandL.position.set(-.005,-.05,-.4);
@@ -2823,7 +2838,8 @@ mkSights(3,awm,.047,-.01,-1.0);
 var awBolt=new THREE.Group();awBolt.position.set(.03,.022,.08);awm.add(awBolt);
 part(awBolt,mBlk,.014,.014,.12,0,0,0);part(awBolt,mBlk,.05,.012,.012,.03,0,.05);part(awBolt,mBlk2,.024,.024,.024,.06,0,.05);
 function mkAwmMag(){var m=new THREE.Group();part(m,mBlk2,.03,.075,.1,0,-.0375,0);part(m,mBlk,.032,.006,.104,0,-.075,0);
-  var ex=new THREE.Group();m.add(ex);m.ext=ex;ex.visible=false;part(ex,mBlk2,.03,.06,.1,0,-.105,0);part(ex,mBlk,.032,.006,.104,0,-.135,0);   /* extended mag: longer body, bottom plate moves down with it */
+  var ex=new THREE.Group();m.add(ex);m.ext=ex;ex.visible=false;part(ex,mBlk2,.03,.06,.1,0,-.105,0);part(ex,mBlk,.032,.006,.104,0,-.135,0);
+  [-.028,0,.028].forEach(function(q){part(ex,mSteel,.0325,.052,.008,0,-.105,q);});part(ex,mEdge,.033,.003,.106,0,-.13,0);part(ex,mBrass,.0335,.006,.008,0,-.09,.014);part(ex,mAlu,.036,.008,.11,0,-.141,0);   /* extended mag: longer body, bottom plate moves down with it */
   return m;}
 var awMag=mkAwmMag();awMag.position.set(0,-.035,.0);awm.add(awMag);
 var awHandR=mkHandV(awm);awHandR.g.position.set(0,-.1,.19);awHandR.h.rotation.x=-.3;
@@ -2850,6 +2866,9 @@ function mkGlMag(){
   part(ex,mBlk2,.026,.05,.044,0,-.112,.045);                    // drum neck
   var d1=cyl(ex,mBlk2,.1,.05,0,-.168,.045);d1.rotation.y=Math.PI/2;
   var d2=cyl(ex,mAlu,.05,.056,0,-.168,.045);d2.rotation.y=Math.PI/2;
+  var rim=cyl(ex,mSteel2,.108,.018,0,-.168,.045);rim.rotation.y=Math.PI/2;
+  for(var k=0;k<8;k++){var a=k/8*6.2832,c=cyl(ex,mBrass,.011,.053,0,-.168+Math.sin(a)*.037,.045+Math.cos(a)*.037);c.rotation.y=Math.PI/2;}
+  var hb=cyl(ex,mSteel,.026,.064,0,-.168,.045);hb.rotation.y=Math.PI/2;part(ex,mEdge,.068,.004,.022,0,-.168,.045);part(ex,mSteel,.031,.008,.05,0,-.09,.045);
   return m;
 }
 var glMag=mkGlMag();glock.add(glMag);
@@ -2881,7 +2900,8 @@ function mkDeMag(){
   var m=new THREE.Group();
   m.stk=part(m,mBlk2,.026,.07,.044,0,-.1,.06);part(m,mBlk,.03,.008,.05,0,-.137,.068);       // 7-round magazine + base plate
   var ex=new THREE.Group();m.add(ex);m.ext=ex;ex.visible=false;
-  part(ex,mBlk2,.026,.09,.044,0,-.18,.076);part(ex,mBlk,.03,.008,.05,0,-.228,.086);         // 17-round extension
+  part(ex,mBlk2,.026,.09,.044,0,-.18,.076);part(ex,mBlk,.03,.008,.05,0,-.228,.086);
+  [-.156,-.176,-.196].forEach(function(q){part(ex,mBrass,.0275,.006,.007,0,q,.072);});part(ex,mSteel2,.0285,.082,.006,0,-.18,.09);part(ex,mEdge,.031,.003,.052,0,-.222,.085);part(ex,mAlu,.032,.007,.054,0,-.235,.087);         // 17-round extension
   return m;
 }
 var deMag=mkDeMag();deagle.add(deMag);
@@ -2893,6 +2913,9 @@ mkSights(9,deagle,.066,-.03,-.2,.6);
 /* full-auto kit: folding wire stock off the back of the grip */
 var deStock=new THREE.Group();deagle.add(deStock);deStock.visible=false;
 part(deStock,mBlk,.03,.03,.03,0,-.03,.09);part(deStock,mBlk2,.008,.008,.17,-.013,-.02,.19);part(deStock,mBlk2,.008,.008,.17,.013,-.02,.19);
+cylX(deStock,mAlu,.016,.044,0,-.022,.105);cylX(deStock,mBlk2,.007,.047,0,-.022,.105);
+[-.07,-.05,-.03].forEach(function(q){part(deStock,mBlk2,.038,.006,.022,0,q,.282);});part(deStock,mEdge,.035,.004,.019,0,-.011,.28);
+part(deStock,mBlk2,.036,.006,.008,0,-.02,.2);
 part(deStock,mBlk2,.008,.06,.008,-.013,-.045,.27);part(deStock,mBlk2,.008,.06,.008,.013,-.045,.27);part(deStock,mBlk,.034,.075,.018,0,-.05,.28);
 
 /* ===== the yard outside the boundary wall: stone walls, a pedestal with the G18 ===== */
@@ -3085,13 +3108,58 @@ var ATTV=[
  {grip:[.034,.1,.034,0,-.085,-.42],laser:[.03,.03,.07,.046,0,-.5],supp:[.048,.048,.24,0,.012,-1.1]}
 ];
 var attVis=[{},{},{},{},{},{},{},{},{},{},{}];
+function cylY(g,mat,d,len,x,y,z){var m=cyl(g,mat,d,len,x,y,z);m.rotation.x=Math.PI/2;return m;}   /* upright */
+function cylX(g,mat,d,len,x,y,z){var m=cyl(g,mat,d,len,x,y,z);m.rotation.y=Math.PI/2;return m;}   /* sideways */
+/* suppressor: knurled lock collar, grooved tube, stepped end cap with a real bore */
+function mkSupp(par,d,len,x,y,z){
+  var g=new THREE.Group();g.position.set(x,y,z);par.add(g);
+  var rz=len/2,fz=-len/2,i;
+  cyl(g,mBlk,d,len*.9,0,0,0);
+  cyl(g,mSteel2,d*1.1,len*.11,0,0,rz-len*.055);cyl(g,mEdge,d*1.12,.003,0,0,rz-len*.11);cyl(g,mEdge,d*1.12,.003,0,0,rz);
+  for(i=0;i<14;i++){var a=i/14*6.2832,k=part(g,mBlk2,d*.07,d*.07,len*.085,Math.cos(a)*d*.55,Math.sin(a)*d*.55,rz-len*.055);k.rotation.z=a;}
+  [.2,.02,-.16].forEach(function(f){cyl(g,mBlk2,d*1.025,len*.035,0,0,len*f);cyl(g,mEdge,d*1.04,.0025,0,0,len*f-len*.024);});
+  cyl(g,mSteel2,d*1.05,len*.07,0,0,fz+len*.075);cyl(g,mSteel,d*.86,len*.05,0,0,fz+len*.018);
+  cyl(g,mEdge,d*.6,.004,0,0,fz-.001);cyl(g,mBlk2,d*.4,.004,0,0,fz-.003);
+  part(g,mAlu,d*.16,d*.03,len*.3,0,d*.5,len*.1);
+  return g;
+}
+/* vertical grip: rail clamp with thumb screw, ribbed column, flared end cap */
+function mkVGrip(par,w,h,x,y,z){
+  var g=new THREE.Group();g.position.set(x,y,z);par.add(g);
+  var top=h/2,i;
+  part(g,mSteel2,w*1.25,h*.1,w*1.7,0,top-h*.05,0);
+  [-1,1].forEach(function(q){part(g,mEdge,w*.14,h*.05,w*1.7,q*w*.62,top+h*.005,0);});
+  cylX(g,mAlu,w*.42,w*.3,w*.74,top-h*.05,0);cylX(g,mBlk2,w*.18,w*.34,w*.76,top-h*.05,0);
+  cylY(g,mSteel,w*.78,h*.12,0,top-h*.15,0);
+  cylY(g,mBlk,w,h*.66,0,top-h*.52,0);
+  for(i=0;i<5;i++)cylY(g,mBlk2,w*1.09,h*.045,0,top-h*(.29+i*.115),0);
+  part(g,mEdge,w*.12,h*.56,w*.04,0,top-h*.52,w*.55);
+  cylY(g,mSteel2,w*1.18,h*.1,0,-top+h*.08,0);cylY(g,mEdge,w*1.2,h*.015,0,-top+h*.135,0);cylY(g,mBlk2,w*.6,h*.03,0,-top+h*.015,0);
+  return g;
+}
+/* laser unit: bevelled housing, rail clamp, emitter and second window, adjuster, rear button */
+function mkLaser(par,w,h,len,x,y,z){
+  var g=new THREE.Group();g.position.set(x,y,z);par.add(g);
+  var fz=-len/2,rz=len/2;
+  part(g,mSight,w,h,len*.9,0,0,0);part(g,mSteel2,w*.72,h*.16,len*.82,0,h*.56,0);part(g,mSteel2,w*.72,h*.12,len*.8,0,-h*.54,0);
+  part(g,mBlk2,w*1.06,h*.5,len*.34,0,0,len*.08);part(g,mEdge,w*1.08,h*.05,len*.34,0,h*.27,len*.08);
+  part(g,mSteel,w*.22,h*.56,len*.6,-w*.6,0,0);[-.2,.2].forEach(function(q){cylX(g,mEdge,h*.22,w*.08,-w*.72,0,len*q);});
+  part(g,mSteel2,w*1.1,h*1.12,len*.09,0,0,fz+len*.045);
+  cyl(g,mEdge,w*.5,len*.05,-w*.2,0,fz-len*.015);cyl(g,mRed,w*.24,len*.03,-w*.2,0,fz-len*.035);
+  cyl(g,mEdge,w*.42,len*.05,w*.27,0,fz-len*.015);cyl(g,mLens,w*.3,len*.03,w*.27,0,fz-len*.035);
+  cylY(g,mAlu,w*.36,h*.22,w*.1,h*.72,-len*.18);part(g,mBlk2,w*.28,h*.04,w*.07,w*.1,h*.84,-len*.18);
+  part(g,mBlk2,w*.6,h*.6,len*.07,0,0,rz-len*.035);cyl(g,mRed,w*.16,len*.03,0,0,rz+len*.005);
+  return g;
+}
 GROUPS.forEach(function(g,i){
   if(i===4||(i>=6&&i<9))return;
   var sp=ATTV[i],a;
-  ['mag','grip'].forEach(function(k){if(sp[k]){a=sp[k];attVis[i][k]=part(g,mDark,a[0],a[1],a[2],a[3],a[4],a[5]);attVis[i][k].visible=false;}});
-  a=sp.supp;attVis[i].supp=cyl(g,mBlk2,a[0],a[2],a[3],a[4],a[5]);attVis[i].supp.visible=false;
-  var lg=new THREE.Group();g.add(lg);a=sp.laser;
-  part(lg,mSight,a[0],a[1],a[2],0,0,0);part(lg,mRed,.012,.012,.012,0,0,-a[2]/2);lg.position.set(a[3],a[4],a[5]);lg.visible=false;attVis[i].laser=lg;
+  if(sp.mag){a=sp.mag;attVis[i].mag=new THREE.Group();g.add(attVis[i].mag);attVis[i].mag.position.set(a[3],a[4],a[5]);
+    var mg=attVis[i].mag;cyl(mg,mBlk,a[0]*1.15,a[2],0,0,0);[-.3,0,.3].forEach(function(q){cyl(mg,mEdge,a[0]*1.22,a[2]*.04,0,0,a[2]*q);});
+    cyl(mg,mSteel2,a[0]*1.35,a[2]*.12,0,0,-a[2]*.52);cyl(mg,mEdge,a[0]*.6,.004,0,0,-a[2]*.59);part(mg,mSteel,a[0]*.7,a[1]*1.5,a[2]*.1,0,a[1]*.45,a[2]*.1);attVis[i].mag.visible=false;}
+  if(sp.grip){a=sp.grip;attVis[i].grip=mkVGrip(g,a[0],a[1],a[3],a[4],a[5]);attVis[i].grip.visible=false;}
+  a=sp.supp;attVis[i].supp=mkSupp(g,a[0],a[2],a[3],a[4],a[5]);attVis[i].supp.visible=false;
+  a=sp.laser;attVis[i].laser=mkLaser(g,a[0],a[1],a[2],a[3],a[4],a[5]);attVis[i].laser.visible=false;
 });
 attVis[0].mag={set visible(v){rMag.ext.visible=v;rMag2.ext.visible=v;}};
 attVis[3].mag={set visible(v){awMag.ext.visible=v;awMag2.ext.visible=v;}};
