@@ -2986,6 +2986,19 @@ function knHead(cx,cy,cz,r){
     b=lx*d.x+ly*d.y+lz*d.z,c=lx*lx+ly*ly+lz*lz-r*r,disc=b*b-c;
   if(disc<0)return false;var t=-b-Math.sqrt(disc);return t<4.5&&(t>0||c<0);
 }
+/* can the blade reach a target standing at (x,y,z)? In the keep the steps count by their height, not as full walls */
+function knReach(x,y,z){
+  if(Math.abs(y-P.y)>1.8)return false;
+  if(!kpIn(Math.floor(x/CELL),Math.floor(z/CELL))&&!kpIn(Math.floor(P.x/CELL),Math.floor(P.z/CELL)))return hasLOS(P.x,P.z,x,z);
+  var dx=x-P.x,dz=z-P.z,d=Math.hypot(dx,dz);if(d<.01)return true;
+  var oy=P.y+1.5;
+  for(var k=0;k<2;k++){
+    var dy=y+(k?1.7:1.1)-oy;
+    rayWall(P.x,oy,P.z,dx/d,dz/d,dy/d,d);
+    if(rgSide<0&&slabT(P.x,oy,P.z,dx,dy,dz,1)<0)return true;
+  }
+  return false;
+}
 function knifeHit(){
   var heavy=knS.type===2,dmg=heavy?150:60,rng=heavy?3.0:2.7,fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),best=null,bd=1e9;
   for(var i=0;i<enemies.length;i++){
@@ -2993,7 +3006,7 @@ function knifeHit(){
     var dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);
     if(d>rng+.35*e.s)continue;
     if(d>.6&&(dx*fx+dz*fz)/d<.55)continue;
-    if(Math.abs(e.gy-P.y)>1.8||!hasLOS(P.x,P.z,e.x,e.z))continue;
+    if(!knReach(e.x,e.gy,e.z))continue;
     if(d<bd){bd=d;best=e;}
   }
   if(MP.on){
@@ -3003,7 +3016,7 @@ function knifeHit(){
       var rdx=rp.cx-P.x,rdz=rp.cz-P.z,rd=Math.hypot(rdx,rdz);
       if(rd>rng+.35)continue;
       if(rd>.6&&(rdx*fx+rdz*fz)/rd<.55)continue;
-      if(Math.abs(rp.cy-P.y)>1.8||!hasLOS(P.x,P.z,rp.cx,rp.cz))continue;
+      if(!knReach(rp.cx,rp.cy,rp.cz))continue;
       if(rd<brd){brd=rd;br=rp;}
     }
     if(br){var bh=knHead(br.cx,br.cy+1.7,br.cz,.4);sfx('knifehit');bloodHit(br.cx,br.cy+(bh?1.7:1.1),br.cz,-Math.sin(P.yaw),0,-Math.cos(P.yaw),bh?2:1.2);mpHit(br,bh?dmg*2.5:dmg,bh,4);}
