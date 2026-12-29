@@ -2913,7 +2913,7 @@ var deMag2=mkDeMag();deMag2.visible=false;deagle.add(deMag2);
 var DEK={g:[-.003,-.06,-.07],m:[0,-.16,.06],d:[0,-.28,.06],p:[-.12,-.34,.1]};
 var deHandR=mkHandV(deagle);deHandR.g.position.set(0,-.058,.05);deHandR.h.rotation.x=-.2;
 var deHandL=mkHandH(deagle);deHandL.position.set(DEK.g[0],DEK.g[1],DEK.g[2]);
-mkSights(9,deagle,.066,-.03,-.2,.6);
+mkSights(9,deagle,.066,-.03,-.2);
 /* full-auto kit: folding wire stock off the back of the grip */
 var deStock=new THREE.Group();deagle.add(deStock);deStock.visible=false;
 part(deStock,mBlk,.03,.03,.03,0,-.03,.09);part(deStock,mBlk2,.008,.008,.17,-.013,-.02,.19);part(deStock,mBlk2,.008,.008,.17,.013,-.02,.19);
@@ -3408,7 +3408,7 @@ function rebuild(i){
   if(h.laser){o.hip*=.55;}
   if(h.supp){o.kick*=.88;o.nofl=true;}
   if(i===9&&h.auto){o.auto=true;o.rate=.3;o.kick*=1.05;o.bloomAdd*=1.2;}
-  var sg=sightSel[i]||'red';o.dotY=SIGHTBY[i]+SOFF[sg]*(sg==='red'?RDK[i]:((sg==='iron'||(i!==5&&i!==9))?1:(i===5?.9:.6)));if(i===5)o.dotY*=GLS;o.zoom=SZOOM[sg];o.scope=o.zoom>1;o.adsSens=SSENS[sg];
+  var sg=sightSel[i]||'red';o.dotY=SIGHTBY[i]+SOFF[sg]*(sg==='red'?RDK[i]:((sg==='iron'||(i!==5&&i!==9))?1:(i===5?.9:1)));if(i===5)o.dotY*=GLS;o.zoom=SZOOM[sg];o.scope=o.zoom>1;o.adsSens=SSENS[sg];
   WEAPONS[i]=o;
 }
 function resetEconomy(){
