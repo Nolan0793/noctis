@@ -2560,10 +2560,12 @@ function mkSights(i,gun,by,zc,zf,k){
   function fit(t,kk){if(kk===1)return;t.scale.set(kk,kk,kk);t.position.set(0,by*(1-kk),zc*(1-kk));}
   g=new THREE.Group();gun.add(g);addRedDot(g,by,zc,(i===2?.0056:.0072)/(RDK[i]*(i===5?1.45:1)));fit(g,RDK[i]);o.red=g;
   g=new THREE.Group();gun.add(g);
-  if(i===9){   /* Desert Eagle: tops level at DE_IRON; rear sight steps down outward */
-    part(g,mSight,.025,.012,.009,0,.064,.036);
-    [-1,1].forEach(function(sx){[[.0028,.006,0],[.006,.0092,.0033],[.0092,.0124,.0066]].forEach(function(st){
-      var h=DE_IRON-st[2]-.07;part(g,mSight,st[1]-st[0],h,.007,sx*(st[0]+st[1])/2,.07+h/2,.036);});});
+  if(i===9){   /* Desert Eagle: tops level at DE_IRON; rounded rear blade */
+    part(g,mDe,.035,.0095,.03,0,.0634,.033);
+    var sh=new THREE.Shape(),w=.015,n=.0027,y0=.068,y1=DE_IRON,r=.0048,nd=.0036;   /* one thin blade: rounded shoulders, small square notch */
+    sh.moveTo(-w,y0);sh.lineTo(-w,y1-r);sh.quadraticCurveTo(-w,y1,-w+r,y1);sh.lineTo(-n,y1);sh.lineTo(-n,y1-nd);sh.lineTo(n,y1-nd);sh.lineTo(n,y1);
+    sh.lineTo(w-r,y1);sh.quadraticCurveTo(w,y1,w,y1-r);sh.lineTo(w,y0);sh.lineTo(-w,y0);
+    var rs=new THREE.Mesh(new THREE.ExtrudeBufferGeometry(sh,{depth:.005,bevelEnabled:false,curveSegments:10}),mSight);rs.position.z=.034;g.add(rs);
     part(g,mSight,.0034,DE_IRON-.066,.008,0,(DE_IRON+.066)/2,-.214);
     o.iron=g;
   }else{
