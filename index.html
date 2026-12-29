@@ -2554,19 +2554,19 @@ var sightG=[{},{},{},{},{},{},{},{},{},{},{}],SIGHTBY=[.072,.055,.059,.047,0,.05
 /* red dot size per gun: its frame (.078 wide) is never wider than the gun's handguard / slide under it */
 var RDK=[.06,.06,.06,.052,.078,.031,.06,.06,.078,.037,.06].map(function(w){return w/.078;});
 /* every optic is its own group so the shop can swap them: iron sights, red dot, 2x/3x/4x scopes */
-var DE_IRON=.081;
+var DE_IRON=.078;
 function mkSights(i,gun,by,zc,zf,k){
   var g,o=sightG[i],kk=k||1;
   function fit(t,kk){if(kk===1)return;t.scale.set(kk,kk,kk);t.position.set(0,by*(1-kk),zc*(1-kk));}
   g=new THREE.Group();gun.add(g);addRedDot(g,by,zc,(i===2?.0056:.0072)/(RDK[i]*(i===5?1.45:1)));fit(g,RDK[i]);o.red=g;
   g=new THREE.Group();gun.add(g);
   if(i===9){   /* Desert Eagle: tops level at DE_IRON; rounded rear blade */
-    part(g,mDe,.035,.0095,.03,0,.0634,.033);
-    var sh=new THREE.Shape(),w=.015,n=.0027,y0=.068,y1=DE_IRON,r=.0048,nd=.0036;   /* one thin blade: rounded shoulders, small square notch */
+    part(g,mDe,.035,.0065,.03,0,.062,.033);
+    var sh=new THREE.Shape(),w=.015,n=.0027,y0=.065,y1=DE_IRON,r=.0048,nd=.0036;   /* one thin blade: rounded shoulders, small square notch */
     sh.moveTo(-w,y0);sh.lineTo(-w,y1-r);sh.quadraticCurveTo(-w,y1,-w+r,y1);sh.lineTo(-n,y1);sh.lineTo(-n,y1-nd);sh.lineTo(n,y1-nd);sh.lineTo(n,y1);
     sh.lineTo(w-r,y1);sh.quadraticCurveTo(w,y1,w,y1-r);sh.lineTo(w,y0);sh.lineTo(-w,y0);
     var rs=new THREE.Mesh(new THREE.ExtrudeBufferGeometry(sh,{depth:.005,bevelEnabled:false,curveSegments:10}),mSight);rs.position.z=.034;g.add(rs);
-    part(g,mSight,.0034,DE_IRON-.066,.008,0,(DE_IRON+.066)/2,-.214);
+    part(g,mSight,.0026,DE_IRON-.066,.005,0,(DE_IRON+.066)/2,-.214);
     o.iron=g;
   }else{
   part(g,mSight,.008,.03,.012,-.016,by+.015,zc);part(g,mSight,.008,.03,.012,.016,by+.015,zc);part(g,mSight,.04,.008,.012,0,by+.004,zc);
@@ -3365,9 +3365,11 @@ function deAnim(t){
   var L=deHandL,o=DEK;
   if(t<0){
     L.position.set(o.g[0],o.g[1],o.g[2]);deMag.visible=true;deMag.position.set(0,0,0);deMag2.visible=false;
+    deHandR.g.children[1].rotation.set(.45,.22,0);
     RA.dip=RA.tilt=RA.rz=RA.ry=0;return RA;
   }
   var env=ss(0,.12,t)-ss(.88,1,t);
+  deHandR.g.children[1].rotation.set(.45-.6*env,.22+1.1*env,0);   /* right arm swings out so the magazine change is in view */
   RA.dip=.03*env;RA.tilt=.2*env;RA.rz=.3*env;RA.ry=-.08*env;
   deMag2.visible=false;
   if(t<.12){lerp3(L,o.g,o.m,ss(0,.12,t));deMag.visible=true;deMag.position.set(0,0,0);}
@@ -3383,7 +3385,7 @@ function deAnim(t){
 }
 var VM_POS=new THREE.Vector3(.2,-.2,-.42);
 /* reload pose per weapon: [x,y,pitch,yaw,roll] blended in while reloading so the mag well faces the player */
-var RLP={0:[-.1,.14,.5,.55,-.3],10:[-.1,.14,.5,.55,-.3],3:[-.16,.2,.4,.45,-.4],5:[-.1,.14,.4,.4,-.3],9:[-.1,.14,.4,.4,-.3]};
+var RLP={0:[-.1,.14,.5,.55,-.3],10:[-.1,.14,.5,.55,-.3],3:[-.16,.2,.4,.45,-.4],5:[-.1,.14,.4,.4,-.3],9:[-.2,.3,.22,1.15,-.55]};
 
 /* ---------- shared weapon data ---------- */
 var BASE=[
