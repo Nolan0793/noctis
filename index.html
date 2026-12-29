@@ -2554,16 +2554,17 @@ var sightG=[{},{},{},{},{},{},{},{},{},{},{}],SIGHTBY=[.072,.055,.059,.047,0,.05
 /* red dot size per gun: its frame (.078 wide) is never wider than the gun's handguard / slide under it */
 var RDK=[.06,.06,.06,.052,.078,.031,.06,.06,.078,.037,.06].map(function(w){return w/.078;});
 /* every optic is its own group so the shop can swap them: iron sights, red dot, 2x/3x/4x scopes */
-var DE_IRON=.084,mDot=new THREE.MeshBasicMaterial({color:0xe6ebee});
+var DE_IRON=.081;
 function mkSights(i,gun,by,zc,zf,k){
   var g,o=sightG[i],kk=k||1;
   function fit(t,kk){if(kk===1)return;t.scale.set(kk,kk,kk);t.position.set(0,by*(1-kk),zc*(1-kk));}
   g=new THREE.Group();gun.add(g);addRedDot(g,by,zc,(i===2?.0056:.0072)/(RDK[i]*(i===5?1.45:1)));fit(g,RDK[i]);o.red=g;
   g=new THREE.Group();gun.add(g);
-  if(i===9){   /* Desert Eagle: tops level at DE_IRON */
-    part(g,mSight,.03,.013,.016,0,.0655,.036);
-    [-1,1].forEach(function(sx){part(g,mSight,.0105,DE_IRON-.072,.012,sx*.00925,(DE_IRON+.072)/2,.036);part(g,mDot,.0028,.0028,.001,sx*.0092,DE_IRON-.0045,.0425);});
-    part(g,mSight,.0055,DE_IRON-.066,.014,0,(DE_IRON+.066)/2,-.214);part(g,mDot,.0032,.0032,.001,0,DE_IRON-.0045,-.2065);
+  if(i===9){   /* Desert Eagle: tops level at DE_IRON; rear sight steps down outward */
+    part(g,mSight,.025,.012,.009,0,.064,.036);
+    [-1,1].forEach(function(sx){[[.0028,.006,0],[.006,.0092,.0033],[.0092,.0124,.0066]].forEach(function(st){
+      var h=DE_IRON-st[2]-.07;part(g,mSight,st[1]-st[0],h,.007,sx*(st[0]+st[1])/2,.07+h/2,.036);});});
+    part(g,mSight,.0034,DE_IRON-.066,.008,0,(DE_IRON+.066)/2,-.214);
     o.iron=g;
   }else{
   part(g,mSight,.008,.03,.012,-.016,by+.015,zc);part(g,mSight,.008,.03,.012,.016,by+.015,zc);part(g,mSight,.04,.008,.012,0,by+.004,zc);
