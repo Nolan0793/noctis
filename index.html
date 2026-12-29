@@ -358,6 +358,7 @@ button:not(.tb)::after{content:'';position:absolute;inset:-7%;border-radius:inhe
           <dt>좌클릭</dt><dd>사격</dd>
           <dt>우클릭</dt><dd>정밀 조준</dd>
           <dt>R</dt><dd>재장전</dd>
+          <dt>Q</dt><dd>직전 무기로 교체</dd>
           <dt>숫자 키 / 휠</dt><dd>무기 교체</dd>
           <dt>Tab</dt><dd>마우스 커서 풀기 → 아래 무기 칸 클릭으로 교체</dd>
           <dt>B</dt><dd>상점 (코인으로 구매)</dd>
@@ -2553,13 +2554,21 @@ var sightG=[{},{},{},{},{},{},{},{},{},{},{}],SIGHTBY=[.072,.055,.059,.047,0,.05
 /* red dot size per gun: its frame (.078 wide) is never wider than the gun's handguard / slide under it */
 var RDK=[.06,.06,.06,.052,.078,.031,.06,.06,.078,.037,.06].map(function(w){return w/.078;});
 /* every optic is its own group so the shop can swap them: iron sights, red dot, 2x/3x/4x scopes */
+var DE_IRON=.084,mDot=new THREE.MeshBasicMaterial({color:0xe6ebee});
 function mkSights(i,gun,by,zc,zf,k){
   var g,o=sightG[i],kk=k||1;
   function fit(t,kk){if(kk===1)return;t.scale.set(kk,kk,kk);t.position.set(0,by*(1-kk),zc*(1-kk));}
   g=new THREE.Group();gun.add(g);addRedDot(g,by,zc,(i===2?.0056:.0072)/(RDK[i]*(i===5?1.45:1)));fit(g,RDK[i]);o.red=g;
   g=new THREE.Group();gun.add(g);
+  if(i===9){   /* Desert Eagle: tops level at DE_IRON */
+    part(g,mSight,.03,.013,.016,0,.0655,.036);
+    [-1,1].forEach(function(sx){part(g,mSight,.0105,DE_IRON-.072,.012,sx*.00925,(DE_IRON+.072)/2,.036);part(g,mDot,.0028,.0028,.001,sx*.0092,DE_IRON-.0045,.0425);});
+    part(g,mSight,.0055,DE_IRON-.066,.014,0,(DE_IRON+.066)/2,-.214);part(g,mDot,.0032,.0032,.001,0,DE_IRON-.0045,-.2065);
+    o.iron=g;
+  }else{
   part(g,mSight,.008,.03,.012,-.016,by+.015,zc);part(g,mSight,.008,.03,.012,.016,by+.015,zc);part(g,mSight,.04,.008,.012,0,by+.004,zc);
   part(g,mSight,.006,.04,.008,0,by+.02,zf);o.iron=g;
+  }
   [2,3,4].forEach(function(zz){
     var t=new THREE.Group();gun.add(t);var ay=by+.045,tb=new THREE.Group();t.add(tb);
     var R=[.0165,.018,.018][zz-2],L=[.08,.092,.1][zz-2],rz=zc+L/2,fz=zc-L/2;
@@ -3408,7 +3417,7 @@ function rebuild(i){
   if(h.laser){o.hip*=.55;}
   if(h.supp){o.kick*=.88;o.nofl=true;}
   if(i===9&&h.auto){o.auto=true;o.rate=.3;o.kick*=1.05;o.bloomAdd*=1.2;}
-  var sg=sightSel[i]||'red';o.dotY=SIGHTBY[i]+SOFF[sg]*(sg==='red'?RDK[i]:((sg==='iron'||(i!==5&&i!==9))?1:(i===5?.9:1)));if(i===5)o.dotY*=GLS;o.zoom=SZOOM[sg];o.scope=o.zoom>1;o.adsSens=SSENS[sg];
+  var sg=sightSel[i]||'red';o.dotY=SIGHTBY[i]+SOFF[sg]*(sg==='red'?RDK[i]:((sg==='iron'||(i!==5&&i!==9))?1:(i===5?.9:1)));if(i===5)o.dotY*=GLS;if(i===9&&sg==='iron')o.dotY=DE_IRON;o.zoom=SZOOM[sg];o.scope=o.zoom>1;o.adsSens=SSENS[sg];
   WEAPONS[i]=o;
 }
 function resetEconomy(){
@@ -4486,10 +4495,11 @@ function weaponUpdate(dt){
   }
 }
 function cycleWeapon(d){var sq=[4].concat(ord,own[8]?[8]:[]),ix=sq.indexOf(cur);if(ix<0)ix=0;var n=sq[(ix+d+sq.length*2)%sq.length];if(n!==cur&&own[n])switchWeapon(n);}
+var prevW=-1;
 function switchWeapon(n){
   if(n===cur||n<0||n>=WEAPONS.length||GRS.cook||hlDropping())return;
   if(!own[n]){if(n!==5)toast('상점에서 구매하세요',1200);return;}
-  cur=n;P.reloading=false;P.swapT=[.32,.32,.5,.55,.3,.3,.7,.45,.35,.34,.32][cur];knS.t=-1;latch=true;GROUPS.forEach(function(g,i){g.visible=i===cur;});sfx('swap');refreshSlots();
+  prevW=cur;cur=n;P.reloading=false;P.swapT=[.32,.32,.5,.55,.3,.3,.7,.45,.35,.34,.32][cur];knS.t=-1;latch=true;GROUPS.forEach(function(g,i){g.visible=i===cur;});sfx('swap');refreshSlots();
   $('h-wname').textContent=WEAPONS[cur].name;
 }
 
@@ -6116,7 +6126,7 @@ function setSlotFree(v){
   else lockPointer();
 }
 for(var pwi=0;pwi<11;pwi++)(function(i){$('pw'+i).addEventListener('click',function(){if(!slotFree)return;switchWeapon(i);setSlotFree(false);});})(pwi);
-var GAMEKEYS={Tab:1,Digit3:1,KeyW:1,KeyA:1,KeyS:1,KeyD:1,Space:1,ShiftLeft:1,ShiftRight:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,KeyR:1,Digit1:1,Digit2:1,Digit4:1,Digit5:1,Digit6:1,Digit7:1,Digit8:1,Digit9:1,Digit0:1};
+var GAMEKEYS={Tab:1,KeyQ:1,Digit3:1,KeyW:1,KeyA:1,KeyS:1,KeyD:1,Space:1,ShiftLeft:1,ShiftRight:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,KeyR:1,Digit1:1,Digit2:1,Digit4:1,Digit5:1,Digit6:1,Digit7:1,Digit8:1,Digit9:1,Digit0:1};
 window.addEventListener('keydown',function(e){
   if(state==='playing'){
     if(GAMEKEYS[e.code])e.preventDefault();
@@ -6129,6 +6139,7 @@ window.addEventListener('keydown',function(e){
     K[e.code]=true;
     if(e.code==='KeyR')startReload();
     if(e.code==='Digit0')switchWeapon(4);
+    if(e.code==='KeyQ'&&!e.repeat&&prevW>=0&&own[prevW])switchWeapon(prevW);
     var dn_=/^Digit([1-8])$/.exec(e.code);if(dn_&&ord[+dn_[1]-1]!==undefined)switchWeapon(ord[+dn_[1]-1]);
     if(e.code==='Digit9'&&own[8])switchWeapon(8);
   }else if(state==='shop'&&(e.code==='Escape'||e.code==='KeyB'||e.code==='KeyG')){if(tgtOpen)closeTgt();else closeShop();}
