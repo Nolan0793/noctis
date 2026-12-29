@@ -2913,16 +2913,20 @@ part(deagle,mDe2,.036,.014,.064,0,-.008,.045);                   // grip top / b
 part(deagle,mDe2,.01,.008,.065,0,-.012,-.03);part(deagle,mDe2,.01,.03,.008,0,-.006,-.06);   // trigger guard
 part(deagle,mBlk,.005,.02,.006,0,0,-.022);                       // trigger
 function mkDeMag(){
-  var m=new THREE.Group();
-  m.stk=part(m,mAlu,.026,.07,.044,0,-.1,.06);part(m,mBlk,.03,.008,.05,0,-.137,.068);       // 7-round magazine + base plate
-  var ex=new THREE.Group();m.add(ex);m.ext=ex;ex.visible=false;
-  part(ex,mBlk2,.026,.09,.044,0,-.18,.076);part(ex,mBlk,.03,.008,.05,0,-.228,.086);
-  [-.156,-.176,-.196].forEach(function(q){part(ex,mBrass,.0275,.006,.007,0,q,.072);});part(ex,mSteel2,.0285,.082,.006,0,-.18,.09);part(ex,mEdge,.031,.003,.052,0,-.222,.085);part(ex,mAlu,.032,.007,.054,0,-.235,.087);         // 17-round extension
+  var m=new THREE.Group(),w=new THREE.Group();m.add(w);w.position.set(0,-.058,.05);w.rotation.x=-.2;   /* same place and tilt as the grip */
+  var mDot9=new THREE.MeshBasicMaterial({color:0xffc62e});
+  function dots(par,ys,zb){ys.forEach(function(q){[-1,1].forEach(function(sx){part(par,mDot9,.0012,.008,.008,sx*.0136,q,.006);});part(par,mDot9,.008,.008,.0012,0,q,zb);});}
+  m.stk=part(w,mAlu,.026,.092,.044,0,-.014,0);part(w,mBlk,.03,.007,.05,0,-.0625,.002);              // 7-round magazine + base plate
+  part(w,mBrass,.013,.012,.034,0,.036,0);part(w,mBrass,.009,.009,.01,0,.036,-.022);                  // top round
+  dots(w,[.018,.002,-.014,-.03,-.046],.0226);
+  var ex=new THREE.Group();w.add(ex);m.ext=ex;ex.visible=false;
+  part(ex,mAlu,.026,.09,.044,0,-.111,0);part(ex,mBlk,.03,.008,.05,0,-.159,.002);part(ex,mSteel2,.0285,.082,.005,0,-.111,.0235);part(ex,mEdge,.031,.003,.052,0,-.153,.002);part(ex,mAlu,.032,.007,.054,0,-.166,.002);   // 17-round extension
+  dots(ex,[-.078,-.094,-.11,-.126,-.142],.0268);
   return m;
 }
 var deMag=mkDeMag();deagle.add(deMag);
 var deMag2=mkDeMag();deMag2.visible=false;deagle.add(deMag2);
-var DEK={g:[-.003,-.06,-.07],m:[0,-.16,.06],d:[0,-.28,.06],p:[-.12,-.34,.1]};
+var DEK={g:[-.003,-.06,-.07],p:[-.1,-.32,.09],ay:-.98,az:.199,S:.095};
 var deHandR=mkHandV(deagle);deHandR.g.position.set(0,-.058,.05);deHandR.h.rotation.x=-.2;
 var deHandL=mkHandH(deagle);deHandL.position.set(DEK.g[0],DEK.g[1],DEK.g[2]);
 mkSights(9,deagle,.066,-.03,-.2);
@@ -3376,25 +3380,31 @@ function deAnim(t){
   var L=deHandL,o=DEK;
   if(t<0){
     L.position.set(o.g[0],o.g[1],o.g[2]);deMag.visible=true;deMag.position.set(0,0,0);deMag2.visible=false;
+    L.rotation.x=0;
     RA.dip=RA.tilt=RA.rz=RA.ry=0;return RA;
   }
   var env=ss(0,.12,t)-ss(.88,1,t);
   RA.dip=.03*env;RA.tilt=.2*env;RA.rz=.3*env;RA.ry=-.08*env;
-  deMag2.visible=false;
-  if(t<.12){lerp3(L,o.g,o.m,ss(0,.12,t));deMag.visible=true;deMag.position.set(0,0,0);}
-  else if(t<.3){lerp3(L,o.m,o.d,ss(.12,.3,t));deMag.visible=true;deMag.position.set(L.position.x-o.m[0],L.position.y-o.m[1],L.position.z-o.m[2]);}
-  else if(t<.45){var u=(t-.3)/.15;lerp3(L,o.d,o.p,ss(0,1,u));deMag.visible=u<.85;deMag.position.set(o.d[0]-o.m[0],o.d[1]-o.m[1]-1.8*u*u,0);}
-  else if(t<.74){
-    lerp3(L,o.p,o.m,ss(.55,.74,t));deMag.visible=false;deMag2.visible=true;
-    deMag2.position.set(L.position.x-o.m[0],L.position.y-o.m[1],L.position.z-o.m[2]);
+  /* M: hand under the seated magazine; every in/out movement runs along the grip axis */
+  var len=deMag.ext.visible?.182:.082,M=[0,-.058+o.ay*len,.05+o.az*len],B=[0,M[1]+o.ay*o.S,M[2]+o.az*o.S];
+  function slide(mag,d){L.position.set(M[0],M[1]+o.ay*d,M[2]+o.az*d);mag.position.set(0,o.ay*d,o.az*d);}
+  L.rotation.x=-.2*env;
+  deMag.visible=true;deMag2.visible=false;
+  if(t<.14){lerp3(L,o.g,M,ss(0,.14,t));deMag.position.set(0,0,0);}
+  else if(t<.3){slide(deMag,o.S*ss(.16,.3,t));}
+  else if(t<.46){var u=(t-.3)/.16;lerp3(L,B,o.p,ss(0,1,u));deMag.visible=u<.85;deMag.position.set(0,o.ay*(o.S+.3*u*u),o.az*(o.S+.3*u*u));}
+  else if(t<.66){
+    lerp3(L,o.p,B,ss(.5,.66,t));deMag.visible=false;deMag2.visible=true;
+    deMag2.position.set(L.position.x-M[0],L.position.y-M[1],L.position.z-M[2]);
   }
-  else{lerp3(L,o.m,o.g,ss(.74,1,t));deMag.visible=true;deMag.position.set(0,0,0);}
-  RA.dip+=.025*Math.max(0,1-Math.abs(t-.74)/.03);
+  else if(t<.8){deMag.visible=false;deMag2.visible=true;slide(deMag2,o.S*(1-ss(.68,.78,t)));}
+  else{lerp3(L,M,o.g,ss(.82,1,t));deMag.position.set(0,0,0);}
+  RA.dip+=.025*Math.max(0,1-Math.abs(t-.79)/.03);
   return RA;
 }
 var VM_POS=new THREE.Vector3(.2,-.2,-.42);
 /* reload pose per weapon: [x,y,pitch,yaw,roll] blended in while reloading so the mag well faces the player */
-var RLP={0:[-.1,.14,.5,.55,-.3],10:[-.1,.14,.5,.55,-.3],3:[-.16,.2,.4,.45,-.4],5:[-.1,.14,.4,.4,-.3],9:[-.14,.33,.45,.5,-.9]};
+var RLP={0:[-.1,.14,.5,.55,-.3],10:[-.1,.14,.5,.55,-.3],3:[-.16,.2,.4,.45,-.4],5:[-.1,.14,.4,.4,-.3],9:[-.14,.22,.45,.5,-.9]};
 
 /* ---------- shared weapon data ---------- */
 var BASE=[
@@ -3407,7 +3417,7 @@ var BASE=[
   {name:'RPG-7',rocket:true,rate:1.2,dmg:360,pellets:1,spread:.0012,hip:14,mag:1,reserve:1,maxRes:6,reload:3,kick:.085,auto:false,range:200,fall:false,move:.8,snd:'rpg',bloomAdd:.5,bloomDecay:1.2,recov:.4,vmk:1.6,vmk2:2.6,flashZ:-1.0,muzzleZ:.95,tc:0xffd89a,tw:.02,tl:.02,dotY:.077,shake:.7},
   {name:'박격포 120mm',mortar:true,rate:.8,dmg:380,pellets:1,spread:0,hip:30,mag:1,reserve:4,maxRes:10,reload:1.1,kick:.06,auto:false,range:400,fall:false,move:.7,snd:'mortar',bloomAdd:.3,bloomDecay:1.2,recov:.4,vmk:1.2,vmk2:2,flashZ:-.8,muzzleZ:.8,tc:0xffd89a,tw:.02,tl:.02,dotY:.082,shake:.5},
   {name:'수류탄',grenade:true,rate:.55,dmg:280,pellets:0,spread:0,hip:0,mag:1,reserve:2,maxRes:2,reload:.9,kick:0,auto:false,range:60,fall:false,move:1,snd:'swish',bloomAdd:0,bloomDecay:2,recov:1,vmk:.4,vmk2:1,flashZ:0,muzzleZ:0,tc:0,tw:0,tl:0,dotY:.1},
-  {name:'DESERT EAGLE',deagle:true,cues:[[.14,'magout'],[.68,'magin']],rate:.3,dmg:50,pellets:1,spread:.002,hip:14,mag:7,reserve:35,maxRes:70,reload:1.9,kick:.13,auto:false,range:150,fall:false,move:1,snd:'deagle',bloomAdd:.45,bloomDecay:1.6,recov:.5,vmk:1.2,vmk2:2.4,flashZ:-.3,muzzleZ:.28,tc:0xfff2c8,tw:.04,tl:.08,dotY:.098,shake:.7,wob:1.8},
+  {name:'DESERT EAGLE',deagle:true,cues:[[.14,'magout'],[.77,'magin']],rate:.3,dmg:50,pellets:1,spread:.002,hip:14,mag:7,reserve:35,maxRes:70,reload:1.9,kick:.13,auto:false,range:150,fall:false,move:1,snd:'deagle',bloomAdd:.45,bloomDecay:1.6,recov:.5,vmk:1.2,vmk2:2.4,flashZ:-.3,muzzleZ:.28,tc:0xfff2c8,tw:.04,tl:.08,dotY:.098,shake:.7,wob:1.8},
   {name:'AKM',cues:[[.14,'magout'],[.56,'magin'],[.82,'bolt']],rate:60/600,dmg:30,pellets:1,spread:.0045,hip:20,mag:30,reserve:150,maxRes:240,reload:2.6,kick:.0125,auto:true,range:95,fall:false,move:.95,snd:'ak',bloomAdd:.1,bloomDecay:1.8,recov:.6,vmk:.5,vmk2:1.2,flashZ:-1.02,muzzleZ:1.0,tc:0xffe0a0,tw:.035,tl:.06,dotY:akDot}
 ];
 var WEAPONS=BASE.map(function(b){return Object.assign({},b);});
