@@ -6725,19 +6725,36 @@ function visual(dt,alpha){
 var LZ=null,lzTilt=0,_lzQ=new THREE.Quaternion(),_lzF=new THREE.Vector3(),_lzA=new THREE.Vector3(),_lzB=new THREE.Vector3(),_lzD=new THREE.Vector3(),_lzS=new THREE.Vector3();
 function lzSet(){
   var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);
-  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.28,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.42,'rgba(255,255,255,1)');gr.addColorStop(.62,'rgba(255,255,255,.4)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
+  var fc=document.createElement('canvas');fc.width=128;fc.height=4;var fx=fc.getContext('2d'),fg=fx.createLinearGradient(0,0,128,0);
+  fg.addColorStop(0,'rgba(255,255,255,1)');fg.addColorStop(.25,'rgba(255,255,255,.55)');fg.addColorStop(.6,'rgba(255,255,255,.18)');fg.addColorStop(1,'rgba(255,255,255,0)');
+  fx.fillStyle=fg;fx.fillRect(0,0,128,4);var fade=new THREE.CanvasTexture(fc);
   function strip(op){
-    var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3));g.setIndex([0,1,2,2,1,3]);
-    var m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.frustumCulled=false;scene.add(m);return m;
+    var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(12),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array([0,0,0,1,1,0,1,1]),2));g.setIndex([0,1,2,2,1,3]);
+    var m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:fade,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.frustumCulled=false;scene.add(m);return m;
   }
   var dot=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,depthTest:false,fog:false}));dot.renderOrder=50;scene.add(dot);
-  return {core:strip(.9),glow:strip(.24),dot:dot};
+  return {core:strip(.85),glow:strip(.18),dot:dot};
 }
 function lzStrip(m,a,b,wa,wb){
   _lzD.subVectors(b,a);_lzS.subVectors(a,camera.position).cross(_lzD).normalize();
   var p=m.geometry.attributes.position;
   p.setXYZ(0,a.x+_lzS.x*wa,a.y+_lzS.y*wa,a.z+_lzS.z*wa);p.setXYZ(1,a.x-_lzS.x*wa,a.y-_lzS.y*wa,a.z-_lzS.z*wa);
   p.setXYZ(2,b.x+_lzS.x*wb,b.y+_lzS.y*wb,b.z+_lzS.z*wb);p.setXYZ(3,b.x-_lzS.x*wb,b.y-_lzS.y*wb,b.z-_lzS.z*wb);p.needsUpdate=true;
+}
+/* fixed size in the world, so things shrink with distance: thin beam visible only near the gun, dot gone past ~45 m */
+var LZBEAM=9,_lzE=new THREE.Vector3();
+function lzDraw(L,a,b,d,zoom,beam){
+  var len=a.distanceTo(b),k=Math.min(1,LZBEAM/Math.max(.01,len));
+  _lzE.copy(a).lerp(b,k);
+  L.core.visible=L.glow.visible=beam;
+  if(beam){
+    lzStrip(L.core,a,_lzE,.003,.003);lzStrip(L.glow,a,_lzE,.01,.01);
+    var u=len*k/LZBEAM;[L.core,L.glow].forEach(function(m){var q=m.geometry.attributes.uv;q.setX(2,u);q.setX(3,u);q.needsUpdate=true;});
+  }
+  var fade=1-sstep(14,45,d/zoom);
+  L.dot.visible=fade>.02;L.dot.material.opacity=fade;L.dot.position.copy(b);
+  var px=Math.tan(camera.fov*Math.PI/360)/420,ds=Math.min(.32,Math.max(.012,d*px*22));L.dot.scale.set(ds,ds,1);
 }
 function lzUpdate(on){
   var lg=attVis[cur]&&attVis[cur].laser;
@@ -6758,11 +6775,8 @@ function lzUpdate(on){
   var dx=_lzD.x,dy=_lzD.y,dz=_lzD.z;
   trace(ox,oy,oz,dx,dy,dz,150);
   var d=Math.max(.3,TR.t-.04);_lzB.set(ox+dx*d,oy+dy*d,oz+dz*d);
-  var zk=Math.tan(camera.fov*Math.PI/360),px=zk/420;   /* world size of roughly one pixel per metre */
   var scoped=P.ads>.5&&WEAPONS[cur].zoom>1;
-  LZ.core.visible=LZ.glow.visible=!scoped;LZ.dot.visible=true;
-  lzStrip(LZ.core,_lzA,_lzB,depth*px*1.25,d*px*.8);lzStrip(LZ.glow,_lzA,_lzB,depth*px*3.8,d*px*2.4);
-  LZ.dot.position.copy(_lzB);var ds=Math.max(.03,d*px*(P.ads>.5?9:16));LZ.dot.scale.set(ds,ds,1);
+  lzDraw(LZ,_lzA,_lzB,TR.type?d:999,scoped?WEAPONS[cur].zoom:1,!scoped);
 }
 function lzIndex(){for(var i=0;i<LASERC.length;i++)if(LASERC[i].id===laserCol[cur])return i;return 2;}
 function lzHide(o){if(o)o.core.visible=o.glow.visible=o.dot.visible=false;}
@@ -6781,10 +6795,7 @@ function lzRemote(r){
   var mx=camera.position.x-ox,my=camera.position.y-oy,mz=camera.position.z-oz,al=mx*dx+my*dy+mz*dz;
   if(al>0&&al<d&&mx*mx+my*my+mz*mz-al*al<.12)d=Math.max(.3,al-.25);
   _lzB.set(ox+dx*d,oy+dy*d,oz+dz*d);
-  var px=Math.tan(camera.fov*Math.PI/360)/420,da=camera.position.distanceTo(_lzA),db=camera.position.distanceTo(_lzB);
-  L.core.visible=L.glow.visible=L.dot.visible=true;
-  lzStrip(L.core,_lzA,_lzB,Math.max(.004,da*px),Math.max(.004,db*px));lzStrip(L.glow,_lzA,_lzB,Math.max(.012,da*px*3),Math.max(.012,db*px*3));
-  L.dot.position.copy(_lzB);var ds=Math.max(.07,db*px*14);L.dot.scale.set(ds,ds,1);
+  lzDraw(L,_lzA,_lzB,TR.type?d:999,1,true);
 }
 function zoomFov(f,ad,Z){var fz=Z>1?2*Math.atan(Math.tan(f*Math.PI/360)/Z)*180/Math.PI:f;return f+(fz-f)*ad;}
 function frame(now){
