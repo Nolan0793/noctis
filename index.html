@@ -2914,14 +2914,10 @@ part(deagle,mDe2,.01,.008,.065,0,-.012,-.03);part(deagle,mDe2,.01,.03,.008,0,-.0
 part(deagle,mBlk,.005,.02,.006,0,0,-.022);                       // trigger
 function mkDeMag(){
   var m=new THREE.Group(),w=new THREE.Group();m.add(w);w.position.set(0,-.058,.05);w.rotation.x=-.2;   /* same place and tilt as the grip */
-  var mDot9=new THREE.MeshBasicMaterial({color:0xffc62e});
-  function dots(par,ys,zb){ys.forEach(function(q){[-1,1].forEach(function(sx){part(par,mDot9,.0012,.008,.008,sx*.0136,q,.006);});part(par,mDot9,.008,.008,.0012,0,q,zb);});}
   m.stk=part(w,mAlu,.026,.092,.044,0,-.014,0);part(w,mBlk,.03,.007,.05,0,-.0625,.002);              // 7-round magazine + base plate
-  part(w,mBrass,.013,.012,.034,0,.036,0);part(w,mBrass,.009,.009,.01,0,.036,-.022);                  // top round
-  dots(w,[.018,.002,-.014,-.03,-.046],.0226);
   var ex=new THREE.Group();w.add(ex);m.ext=ex;ex.visible=false;
   part(ex,mAlu,.026,.09,.044,0,-.111,0);part(ex,mBlk,.03,.008,.05,0,-.159,.002);part(ex,mSteel2,.0285,.082,.005,0,-.111,.0235);part(ex,mEdge,.031,.003,.052,0,-.153,.002);part(ex,mAlu,.032,.007,.054,0,-.166,.002);   // 17-round extension
-  dots(ex,[-.078,-.094,-.11,-.126,-.142],.0268);
+  [-.087,-.107,-.127].forEach(function(q){part(ex,mBrass,.0275,.006,.007,0,q,-.004);});
   return m;
 }
 var deMag=mkDeMag();deagle.add(deMag);
