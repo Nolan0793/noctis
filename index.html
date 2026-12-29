@@ -3365,11 +3365,9 @@ function deAnim(t){
   var L=deHandL,o=DEK;
   if(t<0){
     L.position.set(o.g[0],o.g[1],o.g[2]);deMag.visible=true;deMag.position.set(0,0,0);deMag2.visible=false;
-    deHandR.g.children[1].rotation.set(.45,.22,0);
     RA.dip=RA.tilt=RA.rz=RA.ry=0;return RA;
   }
   var env=ss(0,.12,t)-ss(.88,1,t);
-  deHandR.g.children[1].rotation.set(.45-.6*env,.22+1.1*env,0);   /* right arm swings out so the magazine change is in view */
   RA.dip=.03*env;RA.tilt=.2*env;RA.rz=.3*env;RA.ry=-.08*env;
   deMag2.visible=false;
   if(t<.12){lerp3(L,o.g,o.m,ss(0,.12,t));deMag.visible=true;deMag.position.set(0,0,0);}
@@ -3385,7 +3383,7 @@ function deAnim(t){
 }
 var VM_POS=new THREE.Vector3(.2,-.2,-.42);
 /* reload pose per weapon: [x,y,pitch,yaw,roll] blended in while reloading so the mag well faces the player */
-var RLP={0:[-.1,.14,.5,.55,-.3],10:[-.1,.14,.5,.55,-.3],3:[-.16,.2,.4,.45,-.4],5:[-.1,.14,.4,.4,-.3],9:[-.2,.3,.22,1.15,-.55]};
+var RLP={0:[-.1,.14,.5,.55,-.3],10:[-.1,.14,.5,.55,-.3],3:[-.16,.2,.4,.45,-.4],5:[-.1,.14,.4,.4,-.3],9:[-.16,.29,.55,.8,-.7]};
 
 /* ---------- shared weapon data ---------- */
 var BASE=[
