@@ -6695,10 +6695,10 @@ function visual(dt,alpha){
     if(cur===0||cur===2||cur===3||cur===10){var ra=cur===0?rifleAnim(rpn):(cur===2?pkmAnim(rpn):(cur===10?akAnim(rpn):awmAnim(rpn)));dip=ra.dip;tilt=ra.tilt;rz=ra.rz;ry=ra.ry;rollK=0;}
     else if(cur===1){var sa=shotAnim(P.reloading?P.reloadT:-1);dip=sa.dip;tilt=sa.tilt;rz=sa.rz;ry=sa.ry;rollK=0;}
     else if(cur===4){knifePose();}
-    if(knTrail&&cur!==4)knTrail.visible=false;
     else if(cur===5){var ga=glockAnim(rpn);dip=ga.dip;tilt=ga.tilt;rz=ga.rz;ry=ga.ry;rollK=0;}
     else if(cur===9){var da=deAnim(rpn);dip=da.dip;tilt=da.tilt;rz=da.rz;ry=da.ry;rollK=0;}
     else if(P.reloading){dip=Math.sin(rpn*Math.PI)*.14;tilt=Math.sin(rpn*Math.PI)*.7;}
+    if(knTrail&&cur!==4)knTrail.visible=false;
     if(P.swapT>0){var sp=P.swapT/[.32,.32,.5,.55,.3,.3,.7,.45,.35,.34,.32][cur];dip+=Math.sin(sp*Math.PI*.5)*.2;}
     var wv=WEAPONS[cur],spr=P.sprinting?1:0,ad=P.ads;
     var ax=VM_POS.x*(1-ad)+Math.cos(P.bob)*.012*bobSm*(1-ad)-P.sway[0]*.6*(1-ad*.8);
