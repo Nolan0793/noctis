@@ -294,7 +294,7 @@ button:not(.tb)::after{content:'';position:absolute;inset:-7%;border-radius:inhe
       <div class="ammo" id="h-ammo"><span id="h-mag">30</span><em>/ <span id="h-res">150</span></em></div>
       <div class="rbar" id="h-rwrap"><i id="h-rbar"></i></div>
     </div>
-    <div id="pcw"><button type="button" id="pw0" style="display:none">1<small>HK416</small></button><button type="button" id="pw1" style="display:none">2<small>M1014</small></button><button type="button" id="pw2" style="display:none">3<small>PKM</small></button><button type="button" id="pw3" style="display:none">4<small>AWM</small></button><button type="button" id="pw4">5<small>KNIFE</small></button><button type="button" id="pw5" style="display:none">6<small>G18</small></button><button type="button" id="pw6" style="display:none">7<small>RPG-7</small></button><button type="button" id="pw7" style="display:none">8<small>MORT</small></button><button type="button" id="pw8" style="display:none">9<small>수류탄</small></button><button type="button" id="pw9" style="display:none">7<small>DEAGLE</small></button><button type="button" id="pw10" style="display:none">0<small>AKM</small></button><em>Tab: 커서</em></div>
+    <div id="pcw"><button type="button" id="pw0" style="display:none">1<small>HK416</small></button><button type="button" id="pw1" style="display:none">2<small>M870</small></button><button type="button" id="pw2" style="display:none">3<small>PKM</small></button><button type="button" id="pw3" style="display:none">4<small>AWM</small></button><button type="button" id="pw4">5<small>KNIFE</small></button><button type="button" id="pw5" style="display:none">6<small>G18</small></button><button type="button" id="pw6" style="display:none">7<small>RPG-7</small></button><button type="button" id="pw7" style="display:none">8<small>MORT</small></button><button type="button" id="pw8" style="display:none">9<small>수류탄</small></button><button type="button" id="pw9" style="display:none">7<small>DEAGLE</small></button><button type="button" id="pw10" style="display:none">0<small>AKM</small></button><em>Tab: 커서</em></div>
     <div id="toast"></div>
     <div id="pop"></div>
     <div id="mpb"></div>
@@ -2735,43 +2735,55 @@ var rHandL=mkHandH(rifle);rHandL.position.set(-.005,-.038,-.4);
 var rMag2=mkStanag();rMag2.position.set(0,-.032,-.06);rMag2.visible=false;rifle.add(rMag2);
 mkSights(0,rifle,.072,-.02,-.55);var rifleDot=.109;
 
-/* ===== M1014: matte synthetic Benelli-style autoloader — flat receiver with rail, tube magazine under the barrel, polymer forend, pistol grip, ghost-ring front post ===== */
-part(scat,mBlk,.062,.085,.3,0,0,.02);                         // receiver
-part(scat,mBlk2,.032,.014,.22,0,.049,.02);                    // top rail
-part(scat,mAlu,.008,.032,.075,.034,.012,.03);                 // ejection port (right)
-part(scat,mAlu,.044,.006,.07,0,-.0455,.03);                   // loading port / shell lifter (bottom)
-part(scat,mAlu,.026,.012,.032,.044,.02,-.03);                 // charging handle
-cyl(scat,mBlk,.032,.5,0,.022,-.4);                            // barrel
-cyl(scat,mBlk2,.04,.03,0,.022,-.665);                         // muzzle ring
-part(scat,mBlk,.012,.03,.012,0,.05,-.66);                     // front post
-cyl(scat,mAlu,.028,.4,0,-.022,-.36);cyl(scat,mBlk2,.036,.02,0,-.022,-.57);   // magazine tube + cap
-var pump=part(scat,mBlk2,.06,.05,.3,0,-.014,-.27);            // forend
-part(scat,mBlk2,.064,.012,.3,0,.012,-.27);
-part(scat,mBlk,.034,.05,.2,0,.0,.3);                          // stock tube
-part(scat,mBlk2,.052,.12,.04,0,-.012,.42);                    // butt pad
-part(scat,mBlk2,.05,.07,.12,0,-.01,.24);                      // stock wrist
-var sgGrip=part(scat,mBlk2,.036,.1,.046,0,-.095,.14);sgGrip.rotation.x=-.3;
-var sgHandR=mkHandV(scat);sgHandR.g.position.set(0,-.095,.14);sgHandR.h.rotation.x=-.3;
-var sgHandL=mkHandH(scat);sgHandL.position.set(0,-.066,-.27);
+/* ===== M870: pump-action — steel receiver, barrel over tube magazine, walnut pump forend and stock, bead sight ===== */
+part(scat,mBlk,.058,.07,.27,0,-.006,.025);                    // receiver
+cyl(scat,mBlk,.056,.27,0,.019,.025);                          // rounded receiver top
+part(scat,mBlk2,.026,.008,.19,0,.049,.02);                    // optic base
+for(var sgk=0;sgk<9;sgk++)part(scat,mSteel2,.028,.003,.009,0,.054,-.06+sgk*.021);
+part(scat,mBlk2,.006,.036,.09,.028,.012,.02);                 // ejection port (right)
+var sgBolt=part(scat,mSteel,.006,.026,.075,.0305,.012,.02);
+part(scat,mBlk2,.04,.006,.085,0,-.043,.0);part(scat,mAlu,.028,.005,.066,0,-.046,.0);   // loading port + lifter
+[[-.02,.07],[-.02,-.075]].forEach(function(q){var pn=cyl(scat,mSteel2,.009,.062,0,q[0],q[1]);pn.rotation.y=Math.PI/2;});   // trigger-plate pins
+part(scat,mBlk2,.014,.006,.09,0,-.068,.085);part(scat,mBlk2,.014,.03,.007,0,-.055,.043);   // trigger guard
+var sgTrg=part(scat,mSteel,.006,.024,.007,0,-.052,.082);sgTrg.rotation.x=.25;
+part(scat,mRed,.0605,.004,.004,0,-.04,.11);                    // safety button
+cyl(scat,mBlk,.032,.5,0,.022,-.36);                           // barrel
+cyl(scat,mSteel2,.036,.022,0,.022,-.6);cyl(scat,mBlk2,.02,.006,0,.022,-.612);   // muzzle + bore
+part(scat,mBlk,.008,.014,.012,0,.044,-.595);var bead=cyl(scat,mBrass,.011,.009,0,.055,-.595);
+cyl(scat,mBlk,.028,.4,0,-.022,-.33);cyl(scat,mSteel2,.034,.028,0,-.022,-.535);cyl(scat,mBlk2,.022,.012,0,-.022,-.553);   // magazine tube + knurled cap
+part(scat,mSteel,.026,.06,.014,0,0,-.51);                     // barrel ring around the tube
+var pump=new THREE.Group();scat.add(pump);                    // forend + twin action bars slide together
+part(pump,mStock,.058,.048,.19,0,-.026,-.27);part(pump,mStock,.048,.012,.17,0,-.052,-.27);
+for(sgk=0;sgk<6;sgk++){[-.0298,.0298].forEach(function(x){part(pump,mBlk2,.002,.034,.009,x,-.028,-.335+sgk*.026);});}
+part(pump,mStock,.064,.04,.018,0,-.024,-.37);part(pump,mStock,.064,.04,.018,0,-.024,-.17);
+[-.019,.019].forEach(function(x){part(pump,mSteel,.004,.008,.12,x,-.022,-.15);});
+var sgW=part(scat,mStock,.042,.056,.14,0,-.033,.215);sgW.rotation.x=.3;      // wrist
+var sgS=part(scat,mStock,.044,.095,.2,0,-.07,.36);sgS.rotation.x=.08;        // butt stock
+part(scat,mStock,.038,.03,.13,0,-.024,.33);
+part(scat,mBlk2,.046,.112,.022,0,-.077,.468);part(scat,mAlu,.047,.112,.004,0,-.077,.455);   // recoil pad
+var sgHandR=mkHandV(scat);sgHandR.g.position.set(0,-.072,.165);sgHandR.h.rotation.x=-.5;
+var sgHandL=mkHandH(scat);sgHandL.position.set(0,-.072,-.27);
 var mShellR=new THREE.MeshPhongMaterial({color:0xb02a22,shininess:30,specular:0x331111});
 var sgShell=new THREE.Group();sgShell.visible=false;sgHandL.add(sgShell);
-part(sgShell,mShellR,.02,.02,.06,0,.03,-.045);part(sgShell,mBrass,.021,.021,.014,0,.03,-.008);
-mkSights(1,scat,.055,0,-.6);var scatDot=.092;
-var SG={g:[0,-.066,-.27],c:[-.13,-.27,.06],p:[-.03,-.118,.03]};
-/* M1014: lean the gun, fetch a shell from the pouch, push it into the bottom port, repeat per shell */
+cyl(sgShell,mShellR,.023,.052,0,.032,-.05);cyl(sgShell,mBrass,.025,.016,0,.032,-.017);cyl(sgShell,mCopper,.011,.003,0,.032,-.0085);cyl(sgShell,mBlk2,.017,.004,0,.032,-.077);
+mkSights(1,scat,.055,0,-.595);var scatDot=.092;
+var SG={g:[0,-.072,-.27],c:[-.13,-.28,.08],p:[-.004,-.098,.085],in_:[-.002,-.08,.035]},sgEmpty=false;
+/* M870: pump after each shot; reload feeds one shell at a time into the bottom port, racking once if it was run dry */
 function shotAnim(t){
-  var L=sgHandL;
-  if(t<0){L.position.set(SG.g[0],SG.g[1],SG.g[2]);sgShell.visible=false;RA.dip=RA.tilt=RA.rz=RA.ry=0;return RA;}
+  var L=sgHandL,pp=pumpT>0?PUMP-pumpT:0,pull=.095*(ss(.09,.2,pp)-ss(.24,.37,pp));
+  pump.position.z=pull;sgBolt.position.z=.02+pull*.8;
+  if(t<0){L.position.set(SG.g[0],SG.g[1],SG.g[2]+pull);sgShell.visible=false;RA.dip=RA.rz=RA.ry=0;
+    var k=pull/.095;RA.tilt=.03*k;RA.rz=-.1*(ss(.06,.16,pp)-ss(.3,.43,pp))*(1-P.ads*.7);RA.dip=.008*k;return RA;}
   var T=P.reloadMax,env=ss(0,.3,t)-ss(T-.3,T,t);
-  RA.dip=.02*env;RA.tilt=.1*env;RA.rz=-.2*env;RA.ry=.05*env;
+  RA.dip=.02*env;RA.tilt=.06*env;RA.rz=-.08*env;RA.ry=.03*env;
   var sv=false;
   if(t<.35)lerp3(L,SG.g,SG.c,ss(0,.35,t));
   else if(t>T-.3)lerp3(L,SG.c,SG.g,ss(T-.3,T,t));
   else{
     var q=((t-.35)%.48)/.48;
     if(q<.45){lerp3(L,SG.c,SG.p,ss(0,.45,q));sv=true;}
-    else if(q<.62){L.position.set(SG.p[0],SG.p[1],SG.p[2]+.03*ss(.45,.55,q)-.03*ss(.55,.62,q));sv=q<.58;}
-    else lerp3(L,SG.p,SG.c,ss(.62,1,q));
+    else if(q<.66){lerp3(L,SG.p,SG.in_,ss(.47,.64,q));sv=q<.63;RA.dip-=.008*Math.max(0,1-Math.abs(q-.62)/.06);}
+    else lerp3(L,SG.in_,SG.c,ss(.66,1,q));
   }
   sgShell.visible=sv;
   return RA;
@@ -3483,12 +3495,12 @@ function deAnim(t){
 }
 var VM_POS=new THREE.Vector3(.2,-.2,-.42);
 /* reload pose per weapon: [x,y,pitch,yaw,roll] blended in while reloading so the mag well faces the player */
-var RLP={2:[-.15,.15,.24,.22,.22],0:[-.13,.21,.62,.22,-.55],10:[-.12,.25,.5,.5,-.65],3:[-.16,.29,.4,.42,-.7],5:[-.16,.27,.4,.45,-.9,-.2],9:[-.14,.22,.45,.5,-.9]};
+var RLP={1:[-.11,.2,.45,.2,-1.1],2:[-.15,.15,.24,.22,.22],0:[-.13,.21,.62,.22,-.55],10:[-.12,.25,.5,.5,-.65],3:[-.16,.29,.4,.42,-.7],5:[-.16,.27,.4,.45,-.9,-.2],9:[-.14,.22,.45,.5,-.9]};
 
 /* ---------- shared weapon data ---------- */
 var BASE=[
   {name:'HK416',ar:{release:true,add:.6,addRel:.3,cut:0},cues:[[.2,'magout'],[.72,'magin'],[.84,'bolt']],rate:60/880,dmg:23,pellets:1,spread:.0035,hip:22,mag:30,reserve:150,maxRes:240,reload:1.9,kick:.0105,auto:true,range:90,fall:false,move:1,snd:'rifle',bloomAdd:.1,bloomDecay:2.4,recov:.7,vmk:.5,vmk2:1,flashZ:-.77,muzzleZ:.745,tc:0xbfeaff,tw:.03,tl:.06,dotY:rifleDot},
-  {name:'M1014',shell:true,rate:.45,dmg:16,pellets:9,spread:.042,hip:2.6,mag:7,reserve:35,maxRes:56,reload:2.3,kick:.05,auto:false,range:45,fall:true,move:1,snd:'scatter',bloomAdd:.5,bloomDecay:1.2,recov:.5,vmk:1,vmk2:1.8,flashZ:-.74,muzzleZ:.7,tc:0xffc27a,tw:.02,tl:.05,dotY:scatDot},
+  {name:'M870',shell:true,rate:.45,dmg:16,pellets:9,spread:.042,hip:2.6,mag:7,reserve:35,maxRes:56,reload:2.3,kick:.05,auto:false,range:45,fall:true,move:1,snd:'scatter',bloomAdd:.5,bloomDecay:1.2,recov:.5,vmk:1,vmk2:1.8,flashZ:-.74,muzzleZ:.7,tc:0xffc27a,tw:.02,tl:.05,dotY:scatDot},
   {name:'PKM',belt:{dry:[[.07,'bolt'],[.23,'magout'],[.5,'magin'],[.58,'belt'],[.75,'cover'],[.855,'bolt'],[.928,'magin']],tac:[[.08,'bolt'],[.2,'belt'],[.33,'magout'],[.62,'magin'],[.71,'belt'],[.89,'cover']]},cues:[],rate:60/700,dmg:28,pellets:1,spread:.0065,hip:20,mag:125,reserve:250,maxRes:375,reload:5.6,kick:.0135,auto:true,range:95,fall:false,move:.78,snd:'pkm',bloomAdd:.1,bloomDecay:1.6,recov:.6,vmk:.5,vmk2:1.3,flashZ:-.85,muzzleZ:.83,tc:0xffd89a,tw:.035,tl:.06,dotY:pkmDot},
   {name:'AWM',cues:[[.19,'awmout'],[.7,'awmin']],rate:1.3,dmg:242,pellets:1,spread:.0005,hip:26,mag:5,reserve:20,maxRes:40,reload:3.2,kick:.07,auto:false,range:400,fall:false,move:.88,snd:'awm',bloomAdd:.6,bloomDecay:1.1,recov:.5,vmk:1.5,vmk2:2.2,flashZ:-1.3,muzzleZ:1.28,tc:0xfff2c8,tw:.05,tl:.09,dotY:awmDot,scope:true},
   {name:'KNIFE',melee:true,rate:.35,dmg:60,pellets:0,spread:0,hip:0,mag:0,reserve:0,maxRes:0,reload:1,kick:0,auto:true,range:2.7,fall:false,move:1.1,snd:'swish',bloomAdd:0,bloomDecay:2,recov:1,vmk:0,vmk2:0,flashZ:0,muzzleZ:0,tc:0,tw:0,tl:0,dotY:0},
@@ -3595,6 +3607,7 @@ var SFX={
   rifle:function(){var r=.94+Math.random()*.12;N(.035,3800*r,.9,.85);N(.09,1500*r,.7,.7,'bandpass',0,520);T(.09,190*r,70,.65,'triangle');N(.3,720,.5,.2,'lowpass',0,260,.04);N(.5,480,.4,.1,'lowpass',0,200,.15);},
   ak:function(){var r=.92+Math.random()*.12;N(.04,2700*r,.9,.9);N(.1,1100*r,.6,.75,'bandpass',0,440);T(.1,160*r,60,.75,'triangle');N(.32,640,.5,.2,'lowpass',0,250,.04);N(.5,440,.4,.1,'lowpass',0,190,.15);},
   scatter:function(){var r=.95+Math.random()*.1;N(.12,1900*r,.5,1.1,'bandpass',0,420);T(.22,115*r,32,1.1,'sawtooth');N(.36,520,.4,.9,'lowpass',0,120);T(.34,62,26,.85,'sine');N(.75,380,.4,.3,'lowpass',0,120,.09);var me=SFX;me._later(110,function(){N(.05,1700,2,.3);T(.05,520,250,.2,'square');});me._later(165,function(){N(.04,3000,3,.22,'bandpass');});},
+  pump:function(){N(.05,1500,2,.34);T(.05,300,170,.2,'square');N(.06,2600,2.5,.36,'bandpass',0,0,.14);T(.06,520,240,.22,'square',0,.14);},
   shell:function(){T(.03,1800,1200,.25,'square');N(.04,3200,2,.25);T(.06,430,250,.2,'square',0,.04);N(.05,900,1.5,.12,'lowpass',0,0,.05);},
   swish:function(){N(.14,700,1.3,.5,'bandpass',0,4000,.09);N(.08,5400,5,.17,'bandpass',0,2700,.13);N(.11,330,.8,.18,'lowpass',0,950,.1);},
   swishH:function(){N(.2,450,1.2,.65,'bandpass',0,3000,.27);N(.1,4300,5,.18,'bandpass',0,2000,.32);N(.17,250,.8,.28,'lowpass',0,750,.28);},
@@ -4527,11 +4540,11 @@ function fire(){
   P.pitch+=kick*(.7+Math.random()*.6);P.yaw+=(Math.random()-.5)*kick*.8*(w.wob||1);P.recoil+=kick;if(w.shake)cameraShake=Math.min(1,cameraShake+w.shake*(1-P.ads*.3));
   vmKick=Math.min(1,vmKick+w.vmk);flashT=(w.nofl||w.mortar)?0:.05;lamp.intensity=w.nofl?1.6:3.2;
   if(flashT>0){muzzleBang(cur);if(!w.rocket)flash3(muz.x,muz.y,muz.z,2.2);}
-  if(cur===1)pumpT=.55;
+  if(cur===1){pumpT=PUMP;pumpSnd=false;sgEmpty=false;}
   if(cur===2)pkFeed=1;
   if(cur===3)boltT=1;
 }
-var vmKick=0,flashT=0,pumpT=0,boltT=0;
+var vmKick=0,flashT=0,pumpT=0,boltT=0,PUMP=.45,pumpSnd=true;
 /* ---------- spent casings: thrown from each gun's ejection port, tumbling in viewmodel space ---------- */
 var mCasB=new THREE.MeshPhongMaterial({color:0xd9a441,shininess:90,specular:0xffe6a8,emissive:0x3a2606});
 var mCasR=new THREE.MeshPhongMaterial({color:0xc02c22,shininess:40,specular:0x552222,emissive:0x2a0604});
@@ -4539,7 +4552,7 @@ var CASCYL=new THREE.CylinderGeometry(.5,.5,1,8);CASCYL.rotateX(Math.PI/2);
 var casPool=[],casIdx=0,casWait=[],_cp=new THREE.Vector3(),_cv=new THREE.Vector3();
 for(var csi=0;csi<28;csi++){var cg_=new THREE.Group();var cb_=new THREE.Mesh(CASCYL,mCasB),cr_=new THREE.Mesh(CASCYL,mCasR);cg_.add(cb_);cg_.add(cr_);cg_.visible=false;wScene.add(cg_);casPool.push({g:cg_,a:cb_,b:cr_,v:new THREE.Vector3(),w:new THREE.Vector3(),life:0});}
 /* per weapon: port position in gun space, diameter, length, throw direction, delay (bolt / pump guns) */
-var CASE={0:{p:[.04,.036,-.03],d:.012,l:.045,v:[.62,.42,.12]},1:{p:[.042,.014,.03],d:.023,l:.066,v:[.6,.38,.1],red:1,t:.12},
+var CASE={0:{p:[.04,.036,-.03],d:.012,l:.045,v:[.62,.42,.12]},1:{p:[.036,.014,.02],d:.023,l:.066,v:[.6,.38,.1],red:1,t:.2},
   3:{p:[.032,.03,.04],d:.016,l:.072,v:[.55,.4,.16],t:.4},5:{p:[.022,.044,-.04],d:.012,l:.022,v:[.55,.5,.14]},9:{p:[.024,.05,0],d:.018,l:.036,v:[.5,.62,.18]},10:{p:[.04,.028,0],d:.013,l:.042,v:[.68,.44,.08]}};
 function ejectCase(i){
   var c=CASE[i];if(!c||cur!==i)return;
@@ -4569,6 +4582,7 @@ function startReload(){
   P.chMode=(w.ar&&wm_[cur]<=0)?(w.ar.release&&Math.random()<.5?'release':'handle'):null;
   if(w.ar)P.reloadMax=P.chMode?w.reload+(P.chMode==='release'?w.ar.addRel:w.ar.add):w.reload-w.ar.cut;
   if(w.belt){P.chMode=wm_[cur]<=0?'handle':null;if(!P.chMode)P.reloadMax=w.reload*.87;}
+  if(w.shell)sgEmpty=wm_[cur]<=0;
   if(w.shell){P.reloadMax=.65+Math.min(w.mag-wm_[cur],wr_[cur])*.48;}else if(!w.cues)sfx('rel1');
 }
 function weaponUpdate(dt){
@@ -4585,7 +4599,7 @@ function weaponUpdate(dt){
     var pv=P.reloadT;P.reloadT+=dt;
     var c0=pv<.62?0:Math.floor((pv-.62)/.48)+1,c1=P.reloadT<.62?0:Math.floor((P.reloadT-.62)/.48)+1;
     for(;c0<c1;c0++){if(wm_[cur]<w.mag&&wr_[cur]>0){wm_[cur]++;wr_[cur]--;sfx('shell');}}
-    if(P.reloadT>=P.reloadMax)P.reloading=false;
+    if(P.reloadT>=P.reloadMax){P.reloading=false;if(sgEmpty){sgEmpty=false;pumpT=PUMP;pumpSnd=false;P.fireCd=Math.max(P.fireCd,PUMP);}}
   }
   if(P.reloading&&!w.shell){
     var prev=P.reloadT;P.reloadT+=dt;
@@ -6557,7 +6571,7 @@ function resetTouch(){
   joyRelease();joy.jump=false;lookPtr.id=null;adsHeld=false;firing=false;latch=false;fireN=0;
   var on=document.querySelectorAll('#tc .tb.on,#tc .tb.pr');for(var i=0;i<on.length;i++)on[i].classList.remove('on','pr');
 }
-var SN_TB=['HK416','M1014','PKM','AWM','KNIFE','G18','RPG-7','MORTAR','GRENADE','DEAGLE','AKM'],SN_PW=SN_TB;
+var SN_TB=['HK416','M870','PKM','AWM','KNIFE','G18','RPG-7','MORTAR','GRENADE','DEAGLE','AKM'],SN_PW=SN_TB;
 function slotNo(j){return j===4?0:(j===8?9:ord.indexOf(j)+1);}
 function refreshSlots(){for(var jn=0;jn<11;jn++){var no=slotNo(jn),b1=$('tb-w'+jn),b2=$('pw'+jn);if(b1){b1.innerHTML=no+'<small>'+SN_TB[jn]+'</small>';b1.style.order=(jn===8?90:no);}if(b2){b2.innerHTML=no+'<small>'+SN_PW[jn]+'</small>';b2.style.order=(jn===8?90:no);}}
   var tdp=$('tb-dep');if(tdp){tdp.style.order=97;tdp.style.display=cur===7?'':'none';}
@@ -6813,6 +6827,7 @@ function visual(dt,alpha){
     if(cur===9)deArms(rlk);
     if(cur===0)armsDown(rHandR,rHandL,P.reloading?rlk*(1-(P.chMode?ss(.74,.8,rpn*P.reloadMax/wv.reload):0)):0);
     if(cur===10)armsDown(null,akHandL,P.reloading?rlk*(1-(P.chMode?ss(.66,.72,rpn):0)):0);
+    if(cur===1)armsDown(sgHandR,sgHandL,rlk);
     if(cur===2)armsDown(pkHandR,pkHandL,rlk);
     if(cur===3)armsDown(awHandR,awHandL,rlk);
     if(cur===5)armsDown(glHandR,glHandL,rlk);
@@ -6824,7 +6839,7 @@ function visual(dt,alpha){
         vm.position.x-=_v2.x*sk;vm.position.y-=_v2.y*sk;vm.position.z+=(-dzT-_v2.z)*sk;}}
     rpgRound.visible=wm_[6]>0||(cur===6&&P.reloading&&rpn>.5);
     if(cur===8)grVM(dt,rpn);
-    if(cur===1)pumpT=Math.max(0,pumpT-dt);
+    if(cur===1){pumpT=Math.max(0,pumpT-dt);if(!pumpSnd&&PUMP-pumpT>=.09){pumpSnd=true;sfx('pump');}}
     pkFeed=Math.max(0,pkFeed-dt/.075);
     if(cur===3){boltT=Math.max(0,boltT-dt/1.2);var bp_=1-boltT,lf=ss(0,.18,bp_)-ss(.78,.9,bp_),bk=ss(.18,.4,bp_)-ss(.52,.72,bp_);if(boltT<=0){lf=0;bk=0;}awBolt.rotation.z=1.15*lf;awBolt.position.z=.08+.09*bk;}
     flash.visible=flashT>0;
