@@ -2806,17 +2806,30 @@ part(pkm,mSteel2,.07,.06,.01,0,0,.255);                     // rear plate
 part(pkm,mBlk2,.066,.008,.26,0,.034,-.04);                  // feed tray
 var pkCover=new THREE.Group();pkCover.position.set(0,.035,-.17);pkm.add(pkCover);
 part(pkCover,mSteel,.08,.022,.26,0,.011,.13);part(pkCover,mSteel2,.03,.01,.2,0,.027,.13);part(pkCover,mSteel2,.05,.014,.02,0,.012,.265);
+part(pkCover,mSteel,.044,.012,.034,0,.026,.07);                              // tangent rear sight
+part(pkCover,mBlk2,.022,.004,.075,0,.031,.105);
+for(var ts_=0;ts_<7;ts_++)part(pkCover,mRed,.009,.001,.0022,0,.0335,.08+ts_*.009);
+[-.027,.027].forEach(function(x){part(pkCover,mSteel,.007,.022,.014,x,.033,.07);cylX(pkCover,mSteel2,.012,.014,x*1.4,.029,.07);});
+part(pkCover,mBlk2,.046,.026,.004,0,.006,.262);                             // ribbed rear latch
+for(var lt_=0;lt_<4;lt_++)part(pkCover,mSteel2,.038,.0032,.006,0,-.003+lt_*.0065,.2655);
 var pkCH=new THREE.Group();pkCH.position.set(.045,0,0);pkm.add(pkCH);part(pkCH,mSteel2,.018,.012,.06,0,0,0);part(pkCH,mSteel2,.014,.03,.014,.008,0,.025);
 part(pkm,mBlk2,.004,.012,.2,.0385,0,0);
 var pkGrip=part(pkm,mBlk,.04,.105,.05,0,-.088,.12);pkGrip.rotation.x=-.3;
 part(pkm,mSteel,.006,.006,.09,0,-.075,.03);part(pkm,mSteel,.006,.034,.006,0,-.057,-.015);
-part(pkm,mStock,.05,.04,.17,0,.012,.34);part(pkm,mStock,.05,.045,.17,0,-.082,.34);part(pkm,mStock,.05,.13,.03,0,-.035,.265);   // wooden stock with thumbhole
+part(pkm,mBlk2,.044,.046,.002,0,-.006,.261);                              // ribbed grip on the rear plate
+for(var rr_=0;rr_<4;rr_++)part(pkm,mAlu,.036,.0046,.004,0,-.022+rr_*.0105,.263);
+var pkStock=new THREE.Group();pkm.add(pkStock);   /* wooden stock with thumbhole; it sits behind the eye when aiming */
+part(pkStock,mStock,.05,.04,.17,0,.012,.34);part(pkStock,mStock,.05,.045,.17,0,-.082,.34);part(pkStock,mStock,.05,.13,.03,0,-.035,.265);
 cyl(pkm,mSteel,.03,.52,0,.012,-.5);                         // barrel
 for(var pi2=0;pi2<6;pi2++)cyl(pkm,mSteel2,.037,.012,0,.012,-.3-pi2*.07);   // barrel ribs
 cyl(pkm,mSteel,.018,.4,0,-.022,-.42);                       // gas tube
 part(pkm,mSteel2,.034,.05,.05,0,-.01,-.62);                 // gas block
 part(pkm,mSteel2,.032,.03,.034,0,.03,-.71);part(pkm,mBlk2,.004,.02,.004,0,.052,-.71);   // front sight
-part(pkm,mSteel,.006,.032,.006,0,.043,-.5);part(pkm,mSteel,.006,.032,.006,0,.043,-.58);part(pkm,mSteel,.008,.006,.088,0,.0645,-.54);  // barrel carry handle
+var mPkRed=new THREE.MeshPhongMaterial({color:0x6e261e,shininess:35,specular:0x3a1c16});
+var pkHd=part(pkm,mSteel,.075,.006,.006,-.045,.024,-.3);pkHd.rotation.z=-.3;   // carry handle folded out to the left
+part(pkm,mPkRed,.036,.017,.095,-.092,.047,-.29);part(pkm,mPkRed,.036,.017,.095,-.092,.028,-.29);part(pkm,mBlk2,.03,.003,.09,-.092,.0375,-.29);
+for(var ph_=0;ph_<5;ph_++)part(pkm,mBlk2,.024,.002,.004,-.092,.0565,-.32+ph_*.014);
+cyl(pkm,mSteel2,.012,.1,.052,.03,-.215);cyl(pkm,mSteel,.018,.035,.052,.03,-.158);cyl(pkm,mBlk2,.01,.002,.052,.03,-.139);   // feed-side guide tube
 cyl(pkm,mBlk2,.04,.07,0,.012,-.8);cyl(pkm,mSteel2,.044,.01,0,.012,-.77);    // slotted muzzle device
 part(pkm,mSteel,.007,.007,.2,.02,-.035,-.58);part(pkm,mSteel,.007,.007,.2,-.02,-.035,-.58);   // folded bipod
 part(pkm,mSteel2,.06,.024,.1,0,.047,.19);                   // dot mount
@@ -2830,21 +2843,25 @@ function mkAmmo(parent){
   part(ex,mAlu,.006,.026,.028,.136,-.14,.02);part(ex,mEdge,.007,.006,.032,.137,-.128,.02);
   a.belt=[];
   for(var bi=0;bi<18;bi++){var r=new THREE.Group();a.add(r);
-    cyl(r,mBrass,.0112,.05,0,0,-.04);r.tip=cyl(r,mCopper,.0088,.022,0,0,-.076);cyl(r,mBrass,.0124,.004,0,0,-.013);
-    part(r,mSteel2,.0128,.0128,.007,0,0,-.028);part(r,mSteel,.0128,.0128,.005,0,0,-.052);a.belt.push(r);}
+    cyl(r,mBrass,.0128,.052,0,0,-.04);r.tip=cyl(r,mCopper,.0095,.024,0,0,-.078);cyl(r,mBrass,.0158,.005,0,0,-.012);
+    cyl(r,mAlu,.0055,.002,0,0,-.0085);                              /* primer in the case head */
+    cyl(r,mSteel2,.0145,.008,0,0,-.029);cyl(r,mSteel,.0145,.006,0,0,-.054);part(r,mSteel2,.006,.014,.006,0,-.006,-.041);a.belt.push(r);}
+  /* the box lid hangs open on the outer side */
+  var lid=new THREE.Group();lid.position.set(.134,-.04,.02);lid.rotation.z=-.5;a.add(lid);
+  part(lid,mOlive,.05,.006,.172,.025,0,0);part(lid,mOlive,.006,.014,.172,.05,-.005,0);cyl(lid,mSteel2,.009,.175,0,0,0);
   return a;
 }
 var pkAmmoA=mkAmmo(pkm),pkAmmoB=mkAmmo(pkm);pkAmmoB.visible=false;
 /* path of the belt, from the box mouth (right side) up and across the feed tray (right to left) */
-var PKP=[[.064,-.046],[.058,-.018],[.054,.016],[.055,.05],[.052,.061],[.044,.061],[.037,.048],[-.026,.047]],PKL=[0],PKSP=.0136,pkFeed=0;
+var PKP=[[.11,-.062],[.101,-.04],[.087,-.014],[.073,.012],[.062,.038],[.052,.059],[.039,.058],[-.026,.047]],PKL=[0],PKSP=.0172,pkFeed=0;
 for(var pl=1;pl<PKP.length;pl++)PKL.push(PKL[pl-1]+Math.hypot(PKP[pl][0]-PKP[pl-1][0],PKP[pl][1]-PKP[pl-1][1]));
 function pkPath(d){var n=PKP.length-1,i=1;while(i<n&&PKL[i]<d)i++;var k=Math.max(0,Math.min(1,(d-PKL[i-1])/(PKL[i]-PKL[i-1])));
   return [PKP[i-1][0]+(PKP[i][0]-PKP[i-1][0])*k,PKP[i-1][1]+(PKP[i][1]-PKP[i-1][1])*k];}
 /* lay 0..1: how far the belt tip has been pulled out; count: rounds left on it; used: rounds already fed (keeps tracers moving) */
-function pkBelt(a,lay,count,used){
+function pkBelt(a,lay,count,used,skew){
   var L=PKL[PKL.length-1],tip=L*lay;
   for(var j=0;j<a.belt.length;j++){var r=a.belt[j],d=tip-j*PKSP-pkFeed*PKSP*(lay>=1?1:0),on=lay>.02&&d>=0&&d<=L&&j<count;r.visible=on;
-    if(on){var q=pkPath(d);r.position.set(q[0],q[1],0);r.tip.material=(used+j)%5===0?mRed:mCopper;}}
+    if(on){var q=pkPath(d),sk=skew||0;r.position.set(q[0],q[1],sk*.022*Math.sin(j*1.9));r.rotation.y=sk*.3*Math.sin(j*1.3+.6);r.tip.material=(used+j)%5===0?mRed:mCopper;}}
 }
 var pkHandR=mkHandV(pkm);pkHandR.g.position.set(0,-.088,.12);pkHandR.h.rotation.x=-.3;
 var pkHandL=mkHandH(pkm);pkHandL.position.set(-.005,-.052,-.34);
@@ -2854,7 +2871,7 @@ cuts(pkCover,mBlk2,.07,.002,.008,.0225,.04,3,.022);cuts(pkCover,mBlk2,.07,.002,.
 part(pkCover,mAlu,.02,.008,.014,0,.026,.252);cylX(pkCover,mSteel2,.014,.088,0,.008,.006);   // latch + hinge pin
 cyl(pkm,mSteel2,.038,.03,0,.012,-.25);cyl(pkm,mSteel2,.026,.018,0,-.022,-.6);cylY(pkm,mSteel2,.014,.02,0,.04,-.62);
 for(pk_=0;pk_<4;pk_++)cyl(pkm,mSteel,.043,.006,0,.012,-.78-pk_*.014);
-sides(pkm,mAlu,.026,.002,.008,.12,.012,.34);                                // stock screws
+sides(pkStock,mAlu,.026,.002,.008,.12,.012,.34);                                // stock screws
 cuts(pkm,mBlk2,.042,.003,.007,-.07,.108,4,.011);
 mkSights(2,pkm,.059,.19,-.7);var pkmDot=.096;
 
@@ -3392,8 +3409,8 @@ function awmAnim(t){
 var PK={g:[-.005,-.052,-.34],ob:[.125,-.1,.03],bs:[.03,-.42,.1],hr:[0,-.088,.12],ch:[.082,-.008,.025]};
 /* PKM reload. Empty: open cover, swap box, lay belt, slam cover, pull the charging handle back and push it forward.
    Rounds left: open cover, sweep the old belt off first, swap box, lay belt, slam cover (bolt is already back). */
-var PKT={dry:{latch:.07,open:.16,sweep:.16,off:.25,fall:.36,up:.5,grab:.56,lay:.67,hi:.71,slam:.755},
-         tac:{latch:.08,open:.18,sweep:.28,off:.36,fall:.47,up:.62,grab:.68,lay:.8,hi:.85,slam:.895}};
+var PKT={dry:{latch:.06,open:.14,sweep:.14,off:.22,fall:.32,up:.45,grab:.5,lay:.59,tidy:.69,hi:.72,slam:.755},
+         tac:{latch:.07,open:.16,sweep:.25,off:.33,fall:.43,up:.57,grab:.62,lay:.72,tidy:.83,hi:.86,slam:.895}};
 function pkHit(t,at,w){return Math.max(0,1-Math.abs(t-at)/w);}
 function pkCoverEnd(a){var y=.03,z=.245,c=Math.cos(a),sn=Math.sin(a);return [0,.035+y*c-z*sn+.022,-.17+y*sn+z*c];}
 function pkmAnim(t){
@@ -3419,7 +3436,9 @@ function pkmAnim(t){
   pkAmmoB.visible=t>=K.fall;pkAmmoB.position.set(bx,by,PK.bs[2]*(1-k));
   /* belts */
   var layA=have_>0?(dry?0:1-ss(K.open+.01,K.sweep,t)):0,layB=ss(K.grab,K.lay,t);
-  pkBelt(pkAmmoA,layA,have_,fed);pkBelt(pkAmmoB,layB,WEAPONS[2].mag,0);
+  /* the fresh belt lands a little crooked; two presses of the hand straighten it */
+  var tidy=(t-K.lay)/(K.tidy-K.lay),skew=t<K.lay?1:1-.6*ss(.28,.4,tidy)-.4*ss(.68,.8,tidy);
+  pkBelt(pkAmmoA,layA,have_,fed);pkBelt(pkAmmoB,layB,WEAPONS[2].mag,0,skew);
   /* left hand */
   var latch=pkCoverEnd(0),over=pkCoverEnd(a),tipQ=pkPath(PKL[PKL.length-1]*(t<K.fall?layA:layB)),tip=[tipQ[0],tipQ[1]+.03,-.04],box=[PK.ob[0],PK.ob[1],PK.ob[2]];
   if(t<K.latch)lerp3(L,PK.g,latch,ss(0,K.latch,t));
@@ -3430,7 +3449,9 @@ function pkmAnim(t){
   else if(t<K.up)L.position.set(box[0]+bx,box[1]+by,box[2]+PK.bs[2]*(1-ss(K.fall,K.up,t)));
   else if(t<K.grab){var t0=pkPath(0);lerp3(L,box,[t0[0],t0[1]+.03,-.04],ss(K.up+.015,K.grab,t));}
   else if(t<K.lay)L.position.set(tip[0],tip[1],tip[2]);
-  else if(t<K.hi){var up=pkCoverEnd(-1.15);lerp3(L,tip,[up[0],up[1]+.02,up[2]],ss(K.lay,K.hi,t));}
+  else if(t<K.tidy){var along=ss(.12,.34,tidy)-ss(.52,.74,tidy),press=Math.max(0,1-Math.abs(tidy-.36)/.1)+Math.max(0,1-Math.abs(tidy-.76)/.1);
+    L.position.set(tip[0]+.075*along,tip[1]+.012-.022*press,tip[2]+.012*Math.sin(tidy*Math.PI*4));}
+  else if(t<K.hi){var up=pkCoverEnd(-1.15);lerp3(L,tip,[up[0],up[1]+.02,up[2]],ss(K.tidy,K.hi,t));}
   else if(t<K.slam+.03)L.position.set(over[0],over[1],over[2]);
   else lerp3(L,latch,PK.g,ss(K.slam+.03,dry?K.slam+.1:1,t));
   /* charging handle (empty reload only): back until it catches, then forward again */
@@ -3559,7 +3580,7 @@ var RLP={1:[-.11,.2,.45,.2,-1.1],2:[-.15,.15,.24,.22,.22],0:[-.13,.21,.62,.22,-.
 var BASE=[
   {name:'HK416',ar:{release:true,add:.6,addRel:.3,cut:0},cues:[[.2,'magout'],[.72,'magin'],[.84,'bolt']],rate:60/880,dmg:23,pellets:1,spread:.0035,hip:22,mag:30,reserve:150,maxRes:240,reload:1.9,kick:.0105,auto:true,range:90,fall:false,move:1,snd:'rifle',bloomAdd:.1,bloomDecay:2.4,recov:.7,vmk:.5,vmk2:1,flashZ:-.77,muzzleZ:.745,tc:0xbfeaff,tw:.03,tl:.06,dotY:rifleDot},
   {name:'M870',shell:true,rate:.45,dmg:16,pellets:9,spread:.042,hip:2.6,mag:7,reserve:35,maxRes:56,reload:2.3,kick:.05,auto:false,range:45,fall:true,move:1,snd:'scatter',bloomAdd:.5,bloomDecay:1.2,recov:.5,vmk:1,vmk2:1.8,flashZ:-.74,muzzleZ:.7,tc:0xffc27a,tw:.02,tl:.05,dotY:scatDot},
-  {name:'PKM',belt:{dry:[[.07,'bolt'],[.23,'magout'],[.5,'magin'],[.58,'belt'],[.75,'cover'],[.855,'bolt'],[.928,'magin']],tac:[[.08,'bolt'],[.2,'belt'],[.33,'magout'],[.62,'magin'],[.71,'belt'],[.89,'cover']]},cues:[],rate:60/700,dmg:28,pellets:1,spread:.0065,hip:20,mag:125,reserve:250,maxRes:375,reload:5.6,kick:.0135,auto:true,range:95,fall:false,move:.78,snd:'pkm',bloomAdd:.1,bloomDecay:1.6,recov:.6,vmk:.5,vmk2:1.3,flashZ:-.85,muzzleZ:.83,tc:0xffd89a,tw:.035,tl:.06,dotY:pkmDot},
+  {name:'PKM',belt:{dry:[[.06,'bolt'],[.2,'magout'],[.45,'magin'],[.52,'belt'],[.61,'belt'],[.75,'cover'],[.855,'bolt'],[.928,'magin']],tac:[[.07,'bolt'],[.17,'belt'],[.3,'magout'],[.57,'magin'],[.64,'belt'],[.74,'belt'],[.89,'cover']]},cues:[],rate:60/700,dmg:28,pellets:1,spread:.0065,hip:20,mag:125,reserve:250,maxRes:375,reload:6,kick:.0135,auto:true,range:95,fall:false,move:.78,snd:'pkm',bloomAdd:.1,bloomDecay:1.6,recov:.6,vmk:.5,vmk2:1.3,flashZ:-.85,muzzleZ:.83,tc:0xffd89a,tw:.035,tl:.06,dotY:pkmDot},
   {name:'AWM',cues:[[.19,'awmout'],[.7,'awmin']],rate:1.3,dmg:242,pellets:1,spread:.0005,hip:26,mag:5,reserve:20,maxRes:40,reload:3.2,kick:.07,auto:false,range:400,fall:false,move:.88,snd:'awm',bloomAdd:.6,bloomDecay:1.1,recov:.5,vmk:1.5,vmk2:2.2,flashZ:-1.3,muzzleZ:1.28,tc:0xfff2c8,tw:.05,tl:.09,dotY:awmDot,scope:true},
   {name:'KNIFE',melee:true,rate:.35,dmg:60,pellets:0,spread:0,hip:0,mag:0,reserve:0,maxRes:0,reload:1,kick:0,auto:true,range:2.7,fall:false,move:1.1,snd:'swish',bloomAdd:0,bloomDecay:2,recov:1,vmk:0,vmk2:0,flashZ:0,muzzleZ:0,tc:0,tw:0,tl:0,dotY:0},
   {name:'G18',cues:[[.16,'magout'],[.75,'magin']],rate:60/1300,dmg:10,pellets:1,spread:.0075,hip:15,mag:33,reserve:200,maxRes:400,reload:1.5,kick:.014,auto:true,range:60,fall:false,move:1.02,snd:'glock',bloomAdd:.09,bloomDecay:1.5,recov:.55,vmk:.35,vmk2:.7,flashZ:-.35,muzzleZ:.32,tc:0xffe0a0,tw:.022,tl:.05,dotY:glockDot,wob:2.6,shake:.2},
@@ -4639,7 +4660,7 @@ function startReload(){
   /* AR-type rifles chamber a round only after running dry: bolt release or charging handle, 50:50 where there is a release */
   P.chMode=(w.ar&&wm_[cur]<=0)?(w.ar.release&&Math.random()<.5?'release':'handle'):null;
   if(w.ar)P.reloadMax=P.chMode?w.reload+(P.chMode==='release'?w.ar.addRel:w.ar.add):w.reload-w.ar.cut;
-  if(w.belt){P.chMode=wm_[cur]<=0?'handle':null;if(!P.chMode)P.reloadMax=w.reload*.87;}
+  if(w.belt){P.chMode=wm_[cur]<=0?'handle':null;}
   if(w.shell)sgEmpty=wm_[cur]<=0;
   if(w.shell){P.reloadMax=.65+Math.min(w.mag-wm_[cur],wr_[cur])*.48;}else if(!w.cues)sfx('rel1');
 }
@@ -6885,6 +6906,7 @@ function visual(dt,alpha){
     if(cur===9)deArms(rlk);
     if(cur===0)armsDown(rHandR,rHandL,P.reloading?rlk*(1-(P.chMode?ss(.74,.8,rpn*P.reloadMax/wv.reload):0)):0);
     if(cur===10)armsDown(null,akHandL,P.reloading?rlk*(1-(P.chMode?ss(.66,.72,rpn):0)):0);
+    if(cur===2){pkStock.visible=P.ads<.6;}
     if(cur===1)armsDown(sgHandR,sgHandL,rlk);
     if(cur===2)armsDown(pkHandR,pkHandL,rlk);
     if(cur===3)armsDown(awHandR,awHandL,rlk);
