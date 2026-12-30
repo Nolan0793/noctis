@@ -2836,7 +2836,7 @@ function mkAmmo(parent){
 }
 var pkAmmoA=mkAmmo(pkm),pkAmmoB=mkAmmo(pkm);pkAmmoB.visible=false;
 /* path of the belt, from the box mouth (right side) up and across the feed tray (right to left) */
-var PKP=[[.1,-.046],[.113,-.008],[.11,.028],[.095,.05],[.07,.056],[.042,.048],[.01,.047],[-.026,.047]],PKL=[0],PKSP=.0136,pkFeed=0;
+var PKP=[[.064,-.046],[.058,-.018],[.054,.016],[.055,.05],[.052,.061],[.044,.061],[.037,.048],[-.026,.047]],PKL=[0],PKSP=.0136,pkFeed=0;
 for(var pl=1;pl<PKP.length;pl++)PKL.push(PKL[pl-1]+Math.hypot(PKP[pl][0]-PKP[pl-1][0],PKP[pl][1]-PKP[pl-1][1]));
 function pkPath(d){var n=PKP.length-1,i=1;while(i<n&&PKL[i]<d)i++;var k=Math.max(0,Math.min(1,(d-PKL[i-1])/(PKL[i]-PKL[i-1])));
   return [PKP[i-1][0]+(PKP[i][0]-PKP[i-1][0])*k,PKP[i-1][1]+(PKP[i][1]-PKP[i-1][1])*k];}
@@ -3330,6 +3330,9 @@ function magAt(mag,base,a0,a,d,H,pv){
 }
 /* new magazine carried by the hand: keep it glued to the hand at angle a */
 function magHeld(mag,L,a,H){mag.position.set(L.position.x-H[0],L.position.y-(H[1]*Math.cos(a)-H[2]*Math.sin(a)),L.position.z-(H[1]*Math.sin(a)+H[2]*Math.cos(a)));mag.rotation.set(a,0,0);}
+/* a spot well below the screen, in the gun's own coordinates: magazines are swapped there, never in view */
+var _offV=new THREE.Vector3();
+function offPt(gun){gun.updateWorldMatrix(true,false);gun.worldToLocal(_offV.set(-.26,-.95,-.55));return [_offV.x,_offV.y,_offV.z];}
 /* HK416: pull the empty out along the well, fetch a fresh one, line it up under the well, push it home */
 var chK=0,chR=0;   /* while chambering: how far the gun is brought into view, and turned */
 function rifleAnim(t){
@@ -3350,8 +3353,8 @@ function rifleAnim(t){
   rMag.visible=true;rMag2.visible=false;
   if(t<.14)lerp3(L,RL.g,M,ss(0,.14,t));
   else if(t<.3){var h=magAt(rMag,B0,0,0,S*ss(.16,.3,t),H);L.position.set(h[0],h[1],h[2]);}
-  else if(t<.46){var u=(t-.3)/.16;lerp3(L,B,RL.c,ss(0,1,u));magAt(rMag,B0,0,0,S+.35*u*u,H);rMag.visible=u<.85;}
-  else if(t<.66){lerp3(L,RL.c,B,ss(.48,.66,t));rMag.visible=false;rMag2.visible=true;magHeld(rMag2,L,.3*(1-ss(.52,.66,t)),H);}
+  else if(t<.47){lerp3(L,B,offPt(rifle),ss(.3,.45,t));magHeld(rMag,L,0,H);}          /* carry the empty down out of view */
+  else if(t<.66){lerp3(L,offPt(rifle),B,ss(.49,.66,t));rMag.visible=false;rMag2.visible=true;magHeld(rMag2,L,.3*(1-ss(.54,.66,t)),H);}
   else if(t<.78){var d=S*(1-ss(.69,.77,t)),g=magAt(rMag2,B0,0,0,d,H);L.position.set(g[0],g[1],g[2]);rMag.visible=false;rMag2.visible=true;}
   else lerp3(L,M,RL.g,ss(.82,1,t));
   if(ch&&c>0){
@@ -3379,8 +3382,8 @@ function awmAnim(t){
   awMag.visible=true;awMag2.visible=false;
   if(t<.15)lerp3(L,AW.g,M,ss(0,.15,t));
   else if(t<.3){var h=magAt(awMag,B0,0,0,S*ss(.18,.3,t),H);L.position.set(h[0],h[1],h[2]);}
-  else if(t<.46){var u=(t-.3)/.16;lerp3(L,B,AW.c,ss(0,1,u));magAt(awMag,B0,0,0,S+.35*u*u,H);awMag.visible=u<.85;}
-  else if(t<.66){lerp3(L,AW.c,B,ss(.48,.64,t));awMag.visible=false;awMag2.visible=true;magHeld(awMag2,L,.3*(1-ss(.52,.64,t)),H);}
+  else if(t<.47){lerp3(L,B,offPt(awm),ss(.3,.45,t));magHeld(awMag,L,0,H);}
+  else if(t<.66){lerp3(L,offPt(awm),B,ss(.49,.66,t));awMag.visible=false;awMag2.visible=true;magHeld(awMag2,L,.3*(1-ss(.54,.66,t)),H);}
   else if(t<.76){var g=magAt(awMag2,B0,0,0,S*(1-ss(.68,.75,t)),H);L.position.set(g[0],g[1],g[2]);awMag.visible=false;awMag2.visible=true;}
   else lerp3(L,M,AW.g,ss(.8,1,t));
   RA.dip-=.018*Math.max(0,1-Math.abs(t-.75)/.03);
@@ -3460,8 +3463,8 @@ function akAnim(t){
   magAt(akMagA,B0,0,0,0,H,PV);akMagA.visible=true;akMagB.visible=false;
   if(t<.13)lerp3(L,AKP.g,M,ss(0,.13,t));
   else if(t<.3){h=magAt(akMagA,B0,0,A*ss(.15,.23,t),S*ss(.23,.3,t),H,PV);L.position.set(h[0],h[1],h[2]);}          /* rock it forward, pull it off */
-  else if(t<.42){var u=(t-.3)/.12;lerp3(L,O,AKP.p,ss(0,1,u));magAt(akMagA,B0,0,A,S+.35*u*u,H,PV);akMagA.visible=u<.85;}
-  else if(t<.56){lerp3(L,AKP.p,O,ss(.43,.55,t));akMagA.visible=false;akMagB.visible=true;magHeld(akMagB,L,A,H);}
+  else if(t<.43){lerp3(L,O,offPt(akG),ss(.3,.42,t));magHeld(akMagA,L,A,H);}
+  else if(t<.56){lerp3(L,offPt(akG),O,ss(.44,.56,t));akMagA.visible=false;akMagB.visible=true;magHeld(akMagB,L,A,H);}
   else if(t<.66){h=magAt(akMagB,B0,0,A*(1-ss(.6,.65,t)),S*(1-ss(.56,.6,t)),H,PV);L.position.set(h[0],h[1],h[2]);akMagA.visible=false;akMagB.visible=true;}   /* hook the front, rock it back until it locks */
   else if(!dry)lerp3(L,M,AKP.g,ss(.68,end,t));
   else if(t<.72)lerp3(L,M,AKP.top,ss(.66,.72,t));
@@ -3488,8 +3491,8 @@ function glockAnim(t){
   magAt(glMag,B0,a,a,0,H);glMag.visible=true;glMag2.visible=false;
   if(t<.14)lerp3(L,o.g,M,ss(0,.14,t));
   else if(t<.3){h=magAt(glMag,B0,a,a,S*ss(.16,.3,t),H);L.position.set(h[0],h[1],h[2]);}
-  else if(t<.46){var u=(t-.3)/.16;lerp3(L,B,o.p,ss(0,1,u));magAt(glMag,B0,a,a,S+.3*u*u,H);glMag.visible=u<.85;}
-  else if(t<.66){lerp3(L,o.p,B,ss(.5,.66,t));glMag.visible=false;glMag2.visible=true;magHeld(glMag2,L,a,H);}
+  else if(t<.47){lerp3(L,B,offPt(glock),ss(.3,.45,t));magHeld(glMag,L,a,H);}
+  else if(t<.66){lerp3(L,offPt(glock),B,ss(.49,.66,t));glMag.visible=false;glMag2.visible=true;magHeld(glMag2,L,a,H);}
   else if(t<.8){h=magAt(glMag2,B0,a,a,S*(1-ss(.68,.77,t)),H);L.position.set(h[0],h[1],h[2]);glMag.visible=false;glMag2.visible=true;}
   else lerp3(L,M,o.g,ss(.82,1,t));
   RA.dip+=.025*Math.max(0,1-Math.abs(t-.76)/.03);
