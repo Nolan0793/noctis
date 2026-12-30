@@ -2717,6 +2717,10 @@ part(rifle,mBlk,.006,.006,.08,0,-.072,.02);part(rifle,mBlk,.006,.03,.006,0,-.057
 cyl(rifle,mAlu,.034,.2,0,.018,.26);                         // buffer tube
 part(rifle,mBlk,.046,.05,.1,0,.02,.3);                      // collapsible stock
 var rCH=new THREE.Group();rCH.position.set(0,.071,.15);rifle.add(rCH);part(rCH,mBlk,.032,.01,.03,0,0,0);part(rCH,mAlu,.006,.012,.04,.014,0,.004);
+/* small surface details shared by all guns: cross pins through both sides, and rows of thin cuts */
+function pins(g,hw,list,d){list.forEach(function(q){cylX(g,mSteel2,d||.009,hw*2+.004,0,q[0],q[1]);cylX(g,mBlk2,(d||.009)*.45,hw*2+.0055,0,q[0],q[1]);});}
+function cuts(g,mat,w,h,d,y,z,n,dz){for(var i=0;i<n;i++)part(g,mat,w,h,d,0,y,z+i*dz);}
+function sides(g,mat,hw,w,h,d,y,z){part(g,mat,w,h,d,hw,y,z);part(g,mat,w,h,d,-hw,y,z);}
 function mkStanag(){
   var m=new THREE.Group();
   part(m,mBlk2,.027,.12,.062,0,-.06,0);
@@ -2733,6 +2737,13 @@ var rMag=mkStanag();rMag.position.set(0,-.032,-.06);rifle.add(rMag);
 var rHandR=mkHandV(rifle);rHandR.g.position.set(0,-.1,.12);rHandR.h.rotation.x=-.3;
 var rHandL=mkHandH(rifle);rHandL.position.set(-.005,-.038,-.4);
 var rMag2=mkStanag();rMag2.position.set(0,-.032,-.06);rMag2.visible=false;rifle.add(rMag2);
+pins(rifle,.031,[[-.012,.09],[-.012,-.115],[-.02,.04]]);
+cylX(rifle,mAlu,.016,.006,-.033,-.022,.075);part(rifle,mRed,.002,.004,.009,-.0362,-.016,.075);   // selector
+for(var hk_=0;hk_<5;hk_++){var hz=-.215-hk_*.07;sides(rifle,mAlu,.0302,.002,.006,.022,.038,hz);sides(rifle,mAlu,.0302,.002,.006,.022,.002,hz);}
+cuts(rifle,mBlk2,.038,.003,.006,-.082,.103,4,.012);                       // grip texture
+sides(rifle,mSteel2,.019,.002,.02,.02,.02,.335);cylX(rifle,mSteel2,.012,.052,0,.008,.33);   // stock sling loop + latch
+part(rifle,mBlk2,.05,.056,.012,0,.018,.354);cyl(rifle,mBlk2,.039,.012,0,.018,.175);cyl(rifle,mSteel2,.026,.014,0,.02,-.665);
+part(rifle,mSteel,.01,.016,.03,.034,.036,.042);                            // brass deflector
 mkSights(0,rifle,.072,-.02,-.55);var rifleDot=.109;
 
 /* ===== M870: pump-action — steel receiver, barrel over tube magazine, walnut pump forend and stock, bead sight ===== */
@@ -2837,6 +2848,14 @@ function pkBelt(a,lay,count,used){
 }
 var pkHandR=mkHandV(pkm);pkHandR.g.position.set(0,-.088,.12);pkHandR.h.rotation.x=-.3;
 var pkHandL=mkHandH(pkm);pkHandL.position.set(-.005,-.052,-.34);
+pins(pkm,.038,[[-.018,-.16],[-.018,.12],[.018,.2],[-.018,.21]],.011);
+for(var pk_=0;pk_<9;pk_++)sides(pkm,mSteel2,.0386,.002,.005,.005,.005,-.15+pk_*.038);   // rivets
+cuts(pkCover,mBlk2,.07,.002,.008,.0225,.04,3,.022);cuts(pkCover,mBlk2,.07,.002,.008,.0225,.19,3,.022);   // stamped ribs
+part(pkCover,mAlu,.02,.008,.014,0,.026,.252);cylX(pkCover,mSteel2,.014,.088,0,.008,.006);   // latch + hinge pin
+cyl(pkm,mSteel2,.038,.03,0,.012,-.25);cyl(pkm,mSteel2,.026,.018,0,-.022,-.6);cylY(pkm,mSteel2,.014,.02,0,.04,-.62);
+for(pk_=0;pk_<4;pk_++)cyl(pkm,mSteel,.043,.006,0,.012,-.78-pk_*.014);
+sides(pkm,mAlu,.026,.002,.008,.12,.012,.34);                                // stock screws
+cuts(pkm,mBlk2,.042,.003,.007,-.07,.108,4,.011);
 mkSights(2,pkm,.059,.19,-.7);var pkmDot=.096;
 
 /* ===== AKM: stamped steel receiver, curved magazine, wooden furniture, charging handle on the right side ===== */
@@ -2867,6 +2886,16 @@ function mkAkMag(parent){var m=new THREE.Group();parent.add(m);
   return m;}
 var akMagA=mkAkMag(akG),akMagB=mkAkMag(akG);akMagA.position.set(0,-.03,-.03);akMagB.visible=false;
 var akHandL=mkHandH(akG);akHandL.position.set(-.005,-.05,-.4);
+pins(akG,.035,[[-.014,.075],[-.012,.02],[.004,-.175],[.004,-.2],[-.02,-.07]],.009);
+sides(akG,mSteel2,.0358,.002,.004,.19,.022,-.02);sides(akG,mSteel2,.0358,.002,.022,.07,-.004,-.085);   // stamped rail + magwell dimple
+part(akG,mSteel2,.004,.008,.11,.037,-.014,.07);                             // safety selector
+cylX(akG,mSteel,.012,.078,0,-.014,.125);
+part(akG,mBlk2,.008,.024,.007,0,-.052,.055);                                // trigger
+cuts(akG,mBlk2,.052,.004,.012,.052,-.19,8,.036);                            // dust cover ribs
+part(akG,mSteel,.064,.063,.012,0,-.005,-.57);part(akG,mSteel,.05,.063,.012,0,.004,-.28);   // handguard bands
+sides(akG,mBlk2,.0305,.002,.008,.18,-.008,-.42);                            // handguard grooves
+cyl(akG,mSteel2,.009,.36,0,-.012,-.76);cyl(akG,mSteel2,.038,.008,0,.012,-.925);cyl(akG,mSteel2,.038,.008,0,.012,-.985);   // cleaning rod + brake rings
+cylY(akG,mSteel2,.02,.018,0,.055,-.56);
 mkSights(10,akG,.06,.06,-.75);var akDot=.1;
 
 /* ===== AWM: green polymer chassis, long fluted barrel with muzzle brake, big scope, bolt handle, box magazine ===== */
@@ -2877,6 +2906,15 @@ part(awm,mAwmG,.062,.08,.42,0,-.028,-.37);
 cyl(awm,mBlk,.03,.66,0,.014,-.86);cyl(awm,mBlk2,.05,.11,0,.014,-1.2);part(awm,mBlk,.054,.012,.07,0,.014,-1.2);
 var awGrip=part(awm,mAwmG,.036,.1,.046,0,-.1,.19);awGrip.rotation.x=-.3;
 part(awm,mBlk2,.03,.012,.3,0,.041,-.01);
+pins(awm,.0255,[[-.015,-.12],[-.015,.05],[.012,.12]],.01);
+for(var aw_=0;aw_<6;aw_++)sides(awm,mBlk2,.0312,.002,.012,.03,-.02,-.53+aw_*.062);   // forend vents
+for(aw_=0;aw_<4;aw_++)cyl(awm,mBlk2,.033,.008,0,.014,-.62-aw_*.11);                 // barrel fluting rings
+for(aw_=0;aw_<3;aw_++)cyl(awm,mAlu,.054,.008,0,.014,-1.165-aw_*.035);
+sides(awm,mBlk2,.0265,.002,.03,.11,.005,.36);sides(awm,mSteel2,.027,.003,.012,.012,-.02,.29);sides(awm,mSteel2,.027,.003,.012,.012,-.02,.44);   // stock cut + screws
+part(awm,mBlk,.044,.014,.14,0,.079,.37);                                    // cheek piece
+cuts(awm,mBlk2,.038,.003,.007,-.082,.176,4,.011);
+part(awm,mBlk2,.01,.006,.08,0,-.075,.11);part(awm,mBlk2,.01,.034,.006,0,-.058,.072);part(awm,mAlu,.005,.022,.007,0,-.05,.11);   // trigger group
+sides(awm,mSteel,.022,.006,.006,.17,-.072,-.45);                            // folded bipod
 mkSights(3,awm,.047,-.01,-1.0);
 var awBolt=new THREE.Group();awBolt.position.set(.03,.022,.08);awm.add(awBolt);
 part(awBolt,mBlk,.014,.014,.12,0,0,0);part(awBolt,mBlk,.05,.012,.012,.03,0,.05);part(awBolt,mBlk2,.024,.024,.024,.06,0,.05);
@@ -2919,6 +2957,11 @@ var glMag2=mkGlMag();glMag2.visible=false;glock.add(glMag2);
 var GLK={base:[0,-.0089,-.0086],g:[-.003,-.055,-.07],m:[0,-.16,.05],d:[0,-.27,.05],p:[-.12,-.34,.1]};
 var glHandR=mkHandV(glock);glHandR.g.position.set(0,-.052,.045);glHandR.h.rotation.x=-.18;
 var glHandL=mkHandH(glock);glHandL.position.set(GLK.g[0],GLK.g[1],GLK.g[2]);
+for(var gl_=0;gl_<5;gl_++)sides(glock,mSteel2,.0158,.0012,.024,.0035,.036,.008+gl_*.0075);   // slide serrations
+pins(glock,.0145,[[.008,.012],[.004,-.035]],.006);
+part(glock,mAlu,.0325,.004,.014,0,.012,-.02);part(glock,mAlu,.004,.007,.012,-.0165,.012,.022);   // takedown + slide stop
+cyl(glock,mBlk2,.008,.022,0,.036,-.163);cyl(glock,mSteel2,.007,.012,0,.019,-.158);
+cuts(glock,mAlu,.0335,.002,.004,-.075,.048,4,.008);
 mkSights(5,glock,.052,-.02,-.15,.9);var GLS=1.45,glockDot=.089;glock.scale.setScalar(GLS);
 
 /* ===== Desert Eagle .50AE: long stainless barrel with a ribbed top rail, heavy slide, black grip ===== */
@@ -2953,6 +2996,8 @@ var deMag2=mkDeMag();deMag2.visible=false;deagle.add(deMag2);
 var DEK={g:[-.003,-.06,-.07],p:[-.1,-.32,.09],ay:-.98,az:.199,S:.095};
 var deHandR=mkHandV(deagle);deHandR.g.position.set(0,-.058,.05);deHandR.h.rotation.x=-.2;
 var deHandL=mkHandH(deagle);deHandL.position.set(DEK.g[0],DEK.g[1],DEK.g[2]);
+pins(deagle,.017,[[.01,-.02],[.012,-.11],[.014,.02]],.007);
+sides(deagle,mSteel2,.0182,.002,.009,.009,-.056,.052);sides(deagle,mBlk2,.0172,.0015,.004,.1,.052,-.13);
 mkSights(9,deagle,.066,-.03,-.2);
 /* full-auto kit: folding wire stock off the back of the grip */
 var deStock=new THREE.Group();deagle.add(deStock);deStock.visible=false;
@@ -3114,6 +3159,12 @@ part(rpg,mBlk2,.01,.01,.07,0,-.035,.062);                      // trigger guard
 part(rpg,mAlu,.005,.02,.006,0,-.04,.075);                      // trigger
 part(rpg,mBlk2,.03,.085,.03,0,-.07,-.28);                      // front grip
 part(rpg,mSteel2,.012,.02,.03,0,.034,-.03);                    // hammer cocking lever
+cyl(rpg,mSteel2,.066,.012,0,0,-.55);cyl(rpg,mSteel2,.066,.012,0,0,.19);cyl(rpg,mSteel2,.064,.02,0,0,-.4);
+for(var rp_=0;rp_<6;rp_++)cyl(rpg,mBlk2,.0795,.004,0,0,-.22+rp_*.038);        // heat shield grooves
+cyl(rpg,mBlk,.116,.008,0,0,.362);
+cyl(rpgRound,mBrass,.118,.006,0,0,-.7);cyl(rpgRound,mSteel2,.118,.008,0,0,-.605);cyl(rpgRound,mAlu,.024,.03,0,0,-.935);   // warhead bands + fuze
+cyl(rpg,mBlk,.04,.028,-.058,.044,.008);cyl(rpg,mLens,.026,.004,-.058,.044,-.162);part(rpg,mSteel2,.022,.014,.05,-.042,.022,-.07);   // optic eyecup, lens, bracket
+pins(rpg,.017,[[-.045,.085],[-.052,.11]],.008);
 mkSights(6,rpg,.045,.1,-.52,1);
 var rpgHandR=mkHandV(rpg);rpgHandR.g.position.set(0,-.07,.1);rpgHandR.h.rotation.x=-.2;
 var rpgHandL=mkHandH(rpg);rpgHandL.position.set(0,-.075,-.28);
@@ -3127,6 +3178,10 @@ var mtL=part(mort,mSteel2,.012,.34,.012,-.075,-.17,-.34);mtL.rotation.set(0,0,.3
 var mtR=part(mort,mSteel2,.012,.34,.012,.075,-.17,-.34);mtR.rotation.set(0,0,-.32);
 part(mort,mBlk2,.03,.09,.03,0,-.085,-.02);part(mort,mBlk2,.03,.07,.03,0,-.07,-.26);
 cyl(mort,mAlu,.02,.04,.058,.01,.1);
+cyl(mort,mBlk2,.079,.02,0,0,-.5);cyl(mort,mBlk,.058,.004,0,0,-.537);cyl(mort,mSteel,.102,.012,0,0,.198);cyl(mort,mSteel,.06,.02,0,0,.205);
+for(var mt_=0;mt_<8;mt_++){var ma=mt_/8*6.2832;cyl(mort,mAlu,.008,.008,Math.cos(ma)*.036,Math.sin(ma)*.036,.198);}   // breech bolts
+cylX(mort,mSteel2,.016,.17,0,-.075,-.3);part(mort,mSteel,.026,.008,.04,-.13,-.335,-.34);part(mort,mSteel,.026,.008,.04,.13,-.335,-.34);
+cylX(mort,mAlu,.034,.008,.062,.01,.1);
 mkSights(7,mort,.05,.09,-.46,1);
 var mortHandR=mkHandV(mort);mortHandR.g.position.set(0,-.085,-.02);mortHandR.h.rotation.x=-.2;
 var mortHandL=mkHandH(mort);mortHandL.position.set(0,-.07,-.26);
