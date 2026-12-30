@@ -2732,7 +2732,7 @@ function mkStanag(){
 var rMag=mkStanag();rMag.position.set(0,-.032,-.06);rifle.add(rMag);
 var rHandR=mkHandV(rifle);rHandR.g.position.set(0,-.1,.12);rHandR.h.rotation.x=-.3;
 var rHandL=mkHandH(rifle);rHandL.position.set(-.005,-.038,-.4);
-var rMag2=mkStanag();rMag2.position.set(0,.073,0);rMag2.visible=false;rHandL.add(rMag2);
+var rMag2=mkStanag();rMag2.position.set(0,-.032,-.06);rMag2.visible=false;rifle.add(rMag2);
 mkSights(0,rifle,.072,-.02,-.55);var rifleDot=.109;
 
 /* ===== M1014: matte synthetic Benelli-style autoloader — flat receiver with rail, tube magazine under the barrel, polymer forend, pistol grip, ghost-ring front post ===== */
@@ -2862,7 +2862,7 @@ function mkAwmMag(){var m=new THREE.Group();part(m,mBlk2,.03,.075,.1,0,-.0375,0)
 var awMag=mkAwmMag();awMag.position.set(0,-.035,.0);awm.add(awMag);
 var awHandR=mkHandV(awm);awHandR.g.position.set(0,-.1,.19);awHandR.h.rotation.x=-.3;
 var awHandL=mkHandH(awm);awHandL.position.set(0,-.075,-.42);
-var awMag2=mkAwmMag();awMag2.position.set(0,.073,0);awMag2.visible=false;awHandL.add(awMag2);
+var awMag2=mkAwmMag();awMag2.position.set(0,-.035,0);awMag2.visible=false;awm.add(awMag2);
 var awmDot=.092;
 
 /* ===== Glock G18: compact slide with compensator cuts, extended 100-round drum magazine, selector switch ===== */
@@ -2889,9 +2889,9 @@ function mkGlMag(){
   var hb=cyl(ex,mSteel,.026,.064,0,-.168,.045);hb.rotation.y=Math.PI/2;part(ex,mEdge,.068,.004,.022,0,-.168,.045);part(ex,mSteel,.031,.008,.05,0,-.09,.045);
   return m;
 }
-var glMag=mkGlMag();glock.add(glMag);
+var glMag=mkGlMag();glock.add(glMag);glMag.position.set(0,-.0089,-.0086);glMag.rotation.x=-.18;
 var glMag2=mkGlMag();glMag2.visible=false;glock.add(glMag2);
-var GLK={g:[-.003,-.055,-.07],m:[0,-.16,.05],d:[0,-.27,.05],p:[-.12,-.34,.1]};
+var GLK={base:[0,-.0089,-.0086],g:[-.003,-.055,-.07],m:[0,-.16,.05],d:[0,-.27,.05],p:[-.12,-.34,.1]};
 var glHandR=mkHandV(glock);glHandR.g.position.set(0,-.052,.045);glHandR.h.rotation.x=-.18;
 var glHandL=mkHandH(glock);glHandL.position.set(GLK.g[0],GLK.g[1],GLK.g[2]);
 mkSights(5,glock,.052,-.02,-.15,.9);var GLS=1.45,glockDot=.089;glock.scale.setScalar(GLS);
@@ -3240,12 +3240,22 @@ function ss(a,b,x){var t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);
 function lerp3(o,a,b,t){o.position.set(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t);}
 var RA={dip:0,tilt:0,rz:0,ry:0};
 var RL={g:[-.005,-.038,-.4],m:[-.03,-.09,-.06],c:[-.1,-.34,-.02],i:[0,-.265,-.06],s:[0,-.105,-.06],h:[-.055,.035,.19],b0:[-.11,-.012,-.035],b:[-.062,-.006,-.04]};
-/* HK416: press mag release, drop mag, fetch fresh mag, seat it, slap the bolt catch */
+/* magazine swap helper: pose a magazine and return where the hand under it goes.
+   base = seated position, a0 = magwell angle, a = magazine angle, d = how far it is out along the well, pv = hinge (front lug) */
+function magAt(mag,base,a0,a,d,H,pv){
+  var r=a-a0,py=pv?pv[1]:0,pz=pv?pv[2]:0;
+  var y=base[1]+py-(py*Math.cos(r)-pz*Math.sin(r))-d*Math.cos(a0),z=base[2]+pz-(py*Math.sin(r)+pz*Math.cos(r))-d*Math.sin(a0);
+  mag.position.set(base[0],y,z);mag.rotation.set(a,0,0);
+  return [base[0]+H[0],y+H[1]*Math.cos(a)-H[2]*Math.sin(a),z+H[1]*Math.sin(a)+H[2]*Math.cos(a)];
+}
+/* new magazine carried by the hand: keep it glued to the hand at angle a */
+function magHeld(mag,L,a,H){mag.position.set(L.position.x-H[0],L.position.y-(H[1]*Math.cos(a)-H[2]*Math.sin(a)),L.position.z-(H[1]*Math.sin(a)+H[2]*Math.cos(a)));mag.rotation.set(a,0,0);}
+/* HK416: pull the empty out along the well, fetch a fresh one, line it up under the well, push it home */
 var chK=0,chR=0;   /* while chambering: how far the gun is brought into view, and turned */
 function rifleAnim(t){
-  var L=rHandL;
+  var L=rHandL,B0=[0,-.032,-.06],H=[0,rMag.ext.visible?-.318:-.245,-.028],S=.085;
   if(t<0){
-    L.position.set(RL.g[0],RL.g[1],RL.g[2]);rMag.visible=true;rMag.position.set(0,-.032,-.06);rMag.rotation.set(0,0,0);rMag2.visible=false;
+    L.position.set(RL.g[0],RL.g[1],RL.g[2]);rMag.visible=true;rMag.position.set(B0[0],B0[1],B0[2]);rMag.rotation.set(0,0,0);rMag2.visible=false;
     rCharge.position.z=0;L.children[L.children.length-1].rotation.set(.3,-.32,0);
     RA.dip=RA.tilt=RA.rz=RA.ry=0;return RA;
   }
@@ -3256,49 +3266,44 @@ function rifleAnim(t){
   }
   var env=ss(0,.14,ch?rt*P.reloadMax/WEAPONS[0].reload:rt)-ss(ch?.9:.88,1,rt);
   RA.dip=.015*env;RA.tilt=.07*env;RA.rz=-.05*env;RA.ry=.03*env;
-  if(t<.15)lerp3(L,RL.g,RL.m,ss(0,.15,t));
-  else if(t<.5)lerp3(L,RL.m,RL.c,ss(.28,.46,t));
-  else if(t<.68)lerp3(L,RL.c,RL.i,ss(.5,.66,t));
-  else if(t<.78)lerp3(L,RL.i,RL.s,ss(.68,.76,t));
-  else lerp3(L,RL.s,RL.g,ss(.78,1,t));
-  if(t<.2){rMag.visible=true;rMag.position.set(0,-.032,-.06);rMag.rotation.set(0,0,0);}
-  else if(t<.46){var u=(t-.2)/.26;rMag.visible=true;rMag.position.set(0,-.032-1.9*u*u,-.06);rMag.rotation.set(0,0,0);}
-  else if(t<.78)rMag.visible=false;
-  else{rMag.visible=true;rMag.position.set(0,-.032,-.06);rMag.rotation.set(0,0,0);}
-  rMag2.visible=t>.42&&t<.78;
-  if(c>0){
-    rMag.visible=true;rMag.position.set(0,-.032,-.06);rMag2.visible=false;
+  var M=magAt(rMag,B0,0,0,0,H),B=[M[0],M[1]-S,M[2]];
+  rMag.visible=true;rMag2.visible=false;
+  if(t<.14)lerp3(L,RL.g,M,ss(0,.14,t));
+  else if(t<.3){var h=magAt(rMag,B0,0,0,S*ss(.16,.3,t),H);L.position.set(h[0],h[1],h[2]);}
+  else if(t<.46){var u=(t-.3)/.16;lerp3(L,B,RL.c,ss(0,1,u));magAt(rMag,B0,0,0,S+.35*u*u,H);rMag.visible=u<.85;}
+  else if(t<.66){lerp3(L,RL.c,B,ss(.48,.66,t));rMag.visible=false;rMag2.visible=true;magHeld(rMag2,L,.3*(1-ss(.52,.66,t)),H);}
+  else if(t<.78){var d=S*(1-ss(.69,.77,t)),g=magAt(rMag2,B0,0,0,d,H);L.position.set(g[0],g[1],g[2]);rMag.visible=false;rMag2.visible=true;}
+  else lerp3(L,M,RL.g,ss(.82,1,t));
+  if(ch&&c>0){
     if(ch==='handle'){   /* reach back, rack the handle, let it fly */
       pull=.075*(ss(.36,.56,c)-ss(.64,.7,c));
-      if(c<.34)lerp3(L,RL.s,RL.h,ss(0,.34,c));else if(c<.7)L.position.set(RL.h[0],RL.h[1],RL.h[2]+pull);else lerp3(L,RL.h,RL.g,ss(.7,1,c));
+      if(c<.34)lerp3(L,M,RL.h,ss(0,.34,c));else if(c<.7)L.position.set(RL.h[0],RL.h[1],RL.h[2]+pull);else lerp3(L,RL.h,RL.g,ss(.7,1,c));
       side=ss(0,.34,c)-ss(.7,1,c);chK=side;RA.dip+=.016*Math.max(0,1-Math.abs(c-.66)/.09);
     }else{               /* bring the palm up to the bolt release and slap it */
-      if(c<.38)lerp3(L,RL.s,RL.b0,ss(0,.38,c));else if(c<.68)lerp3(L,RL.b0,RL.b,ss(.42,.52,c)-ss(.56,.68,c));else lerp3(L,RL.b0,RL.g,ss(.68,1,c));
+      if(c<.38)lerp3(L,M,RL.b0,ss(0,.38,c));else if(c<.68)lerp3(L,RL.b0,RL.b,ss(.42,.52,c)-ss(.56,.68,c));else lerp3(L,RL.b0,RL.g,ss(.68,1,c));
       side=.5*(ss(0,.38,c)-ss(.68,1,c));RA.dip+=.02*Math.max(0,1-Math.abs(c-.55)/.08);
     }
   }
   rCharge.position.z=pull;L.children[L.children.length-1].rotation.set(.3+.4*side,-.32-.75*side,0);   /* forearm swings aside so the action stays in view */
-  RA.dip-=.015*Math.max(0,1-Math.abs(t-.77)/.03)*(c>0?0:1);
+  RA.dip-=.018*Math.max(0,1-Math.abs(t-.77)/.03)*(c>0?0:1);
   return RA;
 }
 var AW={g:[0,-.075,-.42],m:[-.02,-.1,0],c:[-.16,-.36,.1],i:[0,-.25,0],s:[0,-.115,0]};
 /* AWM: drop the box magazine, fetch a fresh one, seat it */
 function awmAnim(t){
-  var L=awHandL;
-  if(t<0){L.position.set(AW.g[0],AW.g[1],AW.g[2]);awMag.visible=true;awMag.position.set(0,-.035,0);awMag.rotation.set(0,0,0);awMag2.visible=false;RA.dip=RA.tilt=RA.rz=RA.ry=0;return RA;}
+  var L=awHandL,B0=[0,-.035,0],H=[0,awMag.ext.visible?-.158:-.098,0],S=.09;
+  if(t<0){L.position.set(AW.g[0],AW.g[1],AW.g[2]);magAt(awMag,B0,0,0,0,H);awMag.visible=true;awMag2.visible=false;RA.dip=RA.tilt=RA.rz=RA.ry=0;return RA;}
   var env=ss(0,.14,t)-ss(.88,1,t);
   RA.dip=.05*env;RA.tilt=.2*env;RA.rz=-.3*env;RA.ry=.1*env;
-  if(t<.15)lerp3(L,AW.g,AW.m,ss(0,.15,t));
-  else if(t<.48)lerp3(L,AW.m,AW.c,ss(.3,.46,t));
-  else if(t<.66)lerp3(L,AW.c,AW.i,ss(.48,.64,t));
-  else if(t<.76)lerp3(L,AW.i,AW.s,ss(.66,.74,t));
-  else lerp3(L,AW.s,AW.g,ss(.78,1,t));
-  if(t<.2){awMag.visible=true;awMag.position.set(0,-.035,0);awMag.rotation.set(0,0,0);}
-  else if(t<.46){var u=(t-.2)/.26;awMag.visible=true;awMag.position.set(-.04*u,-.035-1.7*u*u,.04*u);awMag.rotation.set(.5*u,0,.9*u);}
-  else if(t<.76)awMag.visible=false;
-  else{awMag.visible=true;awMag.position.set(0,-.035,0);awMag.rotation.set(0,0,0);}
-  awMag2.visible=t>.44&&t<.76;
-  RA.dip-=.015*Math.max(0,1-Math.abs(t-.75)/.03);
+  var M=magAt(awMag,B0,0,0,0,H),B=[M[0],M[1]-S,M[2]];
+  awMag.visible=true;awMag2.visible=false;
+  if(t<.15)lerp3(L,AW.g,M,ss(0,.15,t));
+  else if(t<.3){var h=magAt(awMag,B0,0,0,S*ss(.18,.3,t),H);L.position.set(h[0],h[1],h[2]);}
+  else if(t<.46){var u=(t-.3)/.16;lerp3(L,B,AW.c,ss(0,1,u));magAt(awMag,B0,0,0,S+.35*u*u,H);awMag.visible=u<.85;}
+  else if(t<.66){lerp3(L,AW.c,B,ss(.48,.64,t));awMag.visible=false;awMag2.visible=true;magHeld(awMag2,L,.3*(1-ss(.52,.64,t)),H);}
+  else if(t<.76){var g=magAt(awMag2,B0,0,0,S*(1-ss(.68,.75,t)),H);L.position.set(g[0],g[1],g[2]);awMag.visible=false;awMag2.visible=true;}
+  else lerp3(L,M,AW.g,ss(.8,1,t));
+  RA.dip-=.018*Math.max(0,1-Math.abs(t-.75)/.03);
   return RA;
 }
 var PK={g:[-.005,-.052,-.34],t:[-.01,.08,.06],t2:[-.01,.255,-.055],ob:[.09,-.03,.03],bs:[0,-.42,.1],tray:[.03,.07,-.03],push:[0,.085,0],hb:[.085,-.105,.02]};
@@ -3334,56 +3339,53 @@ function pkmAnim(t){
 /* AKM: left hand drops the old mag, fetches a fresh one from the pouch, seats it, crosses over the top to the right-side charging handle and racks it */
 var AKP={g:[-.005,-.05,-.4],m:[0,-.1,-.04],p:[-.12,-.26,-.02],ins:[0,-.06,-.04],top:[0,.06,-.06],bh:[.04,.02,.04]};
 function akAnim(t){
-  var L=akHandL;
+  var L=akHandL,B0=[0,-.03,-.03],H=akMagA.ext.visible?[0,-.288,-.05]:[0,-.208,-.028],PV=[0,0,-.025],A=.5,S=.06;
   if(t<0){
-    L.position.set(AKP.g[0],AKP.g[1],AKP.g[2]);akMagA.visible=true;akMagA.position.set(0,-.03,-.03);akMagA.rotation.set(0,0,0);akMagB.visible=false;akBolt.position.z=.04;
+    L.position.set(AKP.g[0],AKP.g[1],AKP.g[2]);magAt(akMagA,B0,0,0,0,H,PV);akMagA.visible=true;akMagB.visible=false;akBolt.position.z=.04;
     RA.dip=RA.tilt=RA.rz=RA.ry=0;return RA;
   }
   var dry=!!P.chMode,end=1;
   if(!dry){end=P.reloadMax/WEAPONS[10].reload;t*=end;}   /* same speed, just stops after the new magazine is in */
-  var env=ss(0,.14,t)-ss(dry?.9:.64,end,t);
+  var env=ss(0,.14,t)-ss(dry?.9:.66,end,t);
   RA.dip=.03*env;RA.tilt=.09*env;RA.rz=-.12*env;RA.ry=.04*env;
   var pull=dry?.08*(ss(.8,.86,t)-ss(.9,.95,t)):0;
-  if(t<.14)lerp3(L,AKP.g,AKP.m,ss(0,.14,t));
-  else if(t<.3)L.position.set(AKP.m[0],AKP.m[1],AKP.m[2]);
-  else if(t<.42)lerp3(L,AKP.m,AKP.p,ss(.3,.42,t));
-  else if(t<.56)lerp3(L,AKP.p,AKP.ins,ss(.42,.56,t));
-  else if(t<.66)L.position.set(AKP.ins[0],AKP.ins[1],AKP.ins[2]);
-  else if(!dry)lerp3(L,AKP.ins,AKP.g,ss(.66,end,t));
-  else if(t<.72)lerp3(L,AKP.ins,AKP.top,ss(.66,.72,t));
+  var M=magAt(akMagA,B0,0,0,0,H,PV),O=magAt(akMagA,B0,0,A,S,H,PV),h;
+  magAt(akMagA,B0,0,0,0,H,PV);akMagA.visible=true;akMagB.visible=false;
+  if(t<.13)lerp3(L,AKP.g,M,ss(0,.13,t));
+  else if(t<.3){h=magAt(akMagA,B0,0,A*ss(.15,.23,t),S*ss(.23,.3,t),H,PV);L.position.set(h[0],h[1],h[2]);}          /* rock it forward, pull it off */
+  else if(t<.42){var u=(t-.3)/.12;lerp3(L,O,AKP.p,ss(0,1,u));magAt(akMagA,B0,0,A,S+.35*u*u,H,PV);akMagA.visible=u<.85;}
+  else if(t<.56){lerp3(L,AKP.p,O,ss(.43,.55,t));akMagA.visible=false;akMagB.visible=true;magHeld(akMagB,L,A,H);}
+  else if(t<.66){h=magAt(akMagB,B0,0,A*(1-ss(.6,.65,t)),S*(1-ss(.56,.6,t)),H,PV);L.position.set(h[0],h[1],h[2]);akMagA.visible=false;akMagB.visible=true;}   /* hook the front, rock it back until it locks */
+  else if(!dry)lerp3(L,M,AKP.g,ss(.68,end,t));
+  else if(t<.72)lerp3(L,M,AKP.top,ss(.66,.72,t));
   else if(t<.8)lerp3(L,AKP.top,AKP.bh,ss(.72,.8,t));
   else if(t<.95)L.position.set(AKP.bh[0],AKP.bh[1],AKP.bh[2]+pull);
   else lerp3(L,AKP.bh,AKP.g,ss(.95,1,t));
   akBolt.position.z=.04+pull;
-  if(t<.14){akMagA.visible=true;akMagA.position.set(0,-.03,-.03);akMagA.rotation.set(0,0,0);}
-  else if(t<.3){var u=(t-.14)/.16;akMagA.visible=true;akMagA.position.set(0,-.03-1.6*u*u,-.03);akMagA.rotation.set(.35*u,0,0);}
-  else if(t<.66)akMagA.visible=false;
-  else{akMagA.visible=true;akMagA.position.set(0,-.03,-.03);akMagA.rotation.set(0,0,0);}
-  akMagB.visible=t>=.3&&t<.66;
-  if(akMagB.visible){akMagB.rotation.set(0,0,0);if(t<.56)akMagB.position.set(L.position.x,L.position.y-.06,L.position.z-.02);else akMagB.position.set(0,-.03,-.03);}
   if(dry){chK=.6*(ss(.66,.78,t)-ss(.93,1,t));chR=1.55*chK;}   /* roll it so the right-side handle faces up */
   if(dry)RA.dip+=.02*Math.max(0,1-Math.abs(t-.84)/.03);
+  RA.dip-=.02*Math.max(0,1-Math.abs(t-.65)/.025);
   return RA;
 }
 /* G18: left hand pulls the drum, it drops, a fresh drum comes from the pouch and gets slapped in */
 function glockAnim(t){
-  var L=glHandL,o=GLK;
+  var L=glHandL,o=GLK,a=-.18,B0=GLK.base,H=[0,glMag.ext.visible?-.235:-.2,.045],S=.085;
   if(t<0){
-    L.position.set(o.g[0],o.g[1],o.g[2]);glMag.visible=true;glMag.position.set(0,0,0);glMag2.visible=false;
+    L.position.set(o.g[0],o.g[1],o.g[2]);magAt(glMag,B0,a,a,0,H);glMag.visible=true;glMag2.visible=false;L.rotation.x=0;
     RA.dip=RA.tilt=RA.rz=RA.ry=0;return RA;
   }
   var env=ss(0,.12,t)-ss(.88,1,t);
   RA.dip=.03*env;RA.tilt=.2*env;RA.rz=.3*env;RA.ry=-.08*env;
-  glMag2.visible=false;
-  if(t<.12){lerp3(L,o.g,o.m,ss(0,.12,t));glMag.visible=true;glMag.position.set(0,0,0);}
-  else if(t<.3){lerp3(L,o.m,o.d,ss(.12,.3,t));glMag.visible=true;glMag.position.set(L.position.x-o.m[0],L.position.y-o.m[1],L.position.z-o.m[2]);}
-  else if(t<.45){var u=(t-.3)/.15;lerp3(L,o.d,o.p,ss(0,1,u));glMag.visible=u<.85;glMag.position.set(o.d[0]-o.m[0],o.d[1]-o.m[1]-1.8*u*u,0);}
-  else if(t<.74){
-    lerp3(L,o.p,o.m,ss(.55,.74,t));glMag.visible=false;glMag2.visible=true;
-    glMag2.position.set(L.position.x-o.m[0],L.position.y-o.m[1],L.position.z-o.m[2]);
-  }
-  else{lerp3(L,o.m,o.g,ss(.74,1,t));glMag.visible=true;glMag.position.set(0,0,0);}
-  RA.dip+=.025*Math.max(0,1-Math.abs(t-.74)/.03);
+  L.rotation.x=a*env;
+  var M=magAt(glMag,B0,a,a,0,H),B=magAt(glMag,B0,a,a,S,H),h;
+  magAt(glMag,B0,a,a,0,H);glMag.visible=true;glMag2.visible=false;
+  if(t<.14)lerp3(L,o.g,M,ss(0,.14,t));
+  else if(t<.3){h=magAt(glMag,B0,a,a,S*ss(.16,.3,t),H);L.position.set(h[0],h[1],h[2]);}
+  else if(t<.46){var u=(t-.3)/.16;lerp3(L,B,o.p,ss(0,1,u));magAt(glMag,B0,a,a,S+.3*u*u,H);glMag.visible=u<.85;}
+  else if(t<.66){lerp3(L,o.p,B,ss(.5,.66,t));glMag.visible=false;glMag2.visible=true;magHeld(glMag2,L,a,H);}
+  else if(t<.8){h=magAt(glMag2,B0,a,a,S*(1-ss(.68,.77,t)),H);L.position.set(h[0],h[1],h[2]);glMag.visible=false;glMag2.visible=true;}
+  else lerp3(L,M,o.g,ss(.82,1,t));
+  RA.dip+=.025*Math.max(0,1-Math.abs(t-.76)/.03);
   return RA;
 }
 /* while reloading, both forearms leave the screen downward instead of pointing back into the camera */
@@ -3395,6 +3397,21 @@ function deArms(k){
     f.parent.updateWorldMatrix(true,false);f.parent.getWorldQuaternion(_faP);
     _faQ.setFromUnitVectors(_faZ,_faD.set(a[3],a[4],a[5]).normalize()).premultiply(_faP.invert?_faP.invert():_faP.inverse());
     f.quaternion.slerp(_faQ,k);
+  });
+}
+/* same idea for the other magazine guns */
+function armsDown(hr,hl,k){
+  [[hr&&(hr.g||hr),.62,-.76,.18],[hl,-.42,-.89,.16]].forEach(function(a){
+    if(!a[0])return;
+    var f=a[0].children[a[0].children.length-1];
+    if(!f.userData.q0)f.userData.q0=f.quaternion.clone();
+    if(hl===glHandL)f.scale.set(1,1,1);
+    if(hl!==rHandL||a[0]!==rHandL)f.quaternion.copy(f.userData.q0);
+    if(k<=0)return;
+    f.parent.updateWorldMatrix(true,false);f.parent.getWorldQuaternion(_faP);
+    _faQ.setFromUnitVectors(_faZ,_faD.set(a[1],a[2],a[3]).normalize()).premultiply(_faP.invert?_faP.invert():_faP.inverse());
+    f.quaternion.slerp(_faQ,k);
+    if(hl===glHandL)f.scale.set(1-.28*k,1-.28*k,1);
   });
 }
 /* Desert Eagle: same mag-swap choreography as the G18 */
@@ -3426,7 +3443,7 @@ function deAnim(t){
 }
 var VM_POS=new THREE.Vector3(.2,-.2,-.42);
 /* reload pose per weapon: [x,y,pitch,yaw,roll] blended in while reloading so the mag well faces the player */
-var RLP={0:[-.13,.17,.62,.22,-.45],10:[-.1,.14,.5,.55,-.3],3:[-.16,.2,.4,.45,-.4],5:[-.1,.14,.4,.4,-.3],9:[-.14,.22,.45,.5,-.9]};
+var RLP={0:[-.13,.21,.62,.22,-.55],10:[-.12,.25,.5,.5,-.65],3:[-.16,.29,.4,.42,-.7],5:[-.16,.27,.4,.45,-.9,-.2],9:[-.14,.22,.45,.5,-.9]};
 
 /* ---------- shared weapon data ---------- */
 var BASE=[
@@ -3435,12 +3452,12 @@ var BASE=[
   {name:'PKM',cues:[[.11,'cover'],[.3,'magout'],[.65,'belt'],[.83,'cover'],[.91,'bolt']],rate:60/700,dmg:28,pellets:1,spread:.0065,hip:20,mag:125,reserve:250,maxRes:375,reload:5,kick:.0135,auto:true,range:95,fall:false,move:.78,snd:'pkm',bloomAdd:.1,bloomDecay:1.6,recov:.6,vmk:.5,vmk2:1.3,flashZ:-.85,muzzleZ:.83,tc:0xffd89a,tw:.035,tl:.06,dotY:pkmDot},
   {name:'AWM',cues:[[.19,'awmout'],[.7,'awmin']],rate:1.3,dmg:242,pellets:1,spread:.0005,hip:26,mag:5,reserve:20,maxRes:40,reload:3.2,kick:.07,auto:false,range:400,fall:false,move:.88,snd:'awm',bloomAdd:.6,bloomDecay:1.1,recov:.5,vmk:1.5,vmk2:2.2,flashZ:-1.3,muzzleZ:1.28,tc:0xfff2c8,tw:.05,tl:.09,dotY:awmDot,scope:true},
   {name:'KNIFE',melee:true,rate:.35,dmg:60,pellets:0,spread:0,hip:0,mag:0,reserve:0,maxRes:0,reload:1,kick:0,auto:true,range:2.7,fall:false,move:1.1,snd:'swish',bloomAdd:0,bloomDecay:2,recov:1,vmk:0,vmk2:0,flashZ:0,muzzleZ:0,tc:0,tw:0,tl:0,dotY:0},
-  {name:'G18',cues:[[.14,'magout'],[.68,'magin']],rate:60/1300,dmg:10,pellets:1,spread:.0075,hip:15,mag:33,reserve:200,maxRes:400,reload:1.5,kick:.014,auto:true,range:60,fall:false,move:1.02,snd:'glock',bloomAdd:.09,bloomDecay:1.5,recov:.55,vmk:.35,vmk2:.7,flashZ:-.35,muzzleZ:.32,tc:0xffe0a0,tw:.022,tl:.05,dotY:glockDot,wob:2.6,shake:.2},
+  {name:'G18',cues:[[.16,'magout'],[.75,'magin']],rate:60/1300,dmg:10,pellets:1,spread:.0075,hip:15,mag:33,reserve:200,maxRes:400,reload:1.5,kick:.014,auto:true,range:60,fall:false,move:1.02,snd:'glock',bloomAdd:.09,bloomDecay:1.5,recov:.55,vmk:.35,vmk2:.7,flashZ:-.35,muzzleZ:.32,tc:0xffe0a0,tw:.022,tl:.05,dotY:glockDot,wob:2.6,shake:.2},
   {name:'RPG-7',rocket:true,rate:1.2,dmg:360,pellets:1,spread:.0012,hip:14,mag:1,reserve:1,maxRes:6,reload:3,kick:.085,auto:false,range:200,fall:false,move:.8,snd:'rpg',bloomAdd:.5,bloomDecay:1.2,recov:.4,vmk:1.6,vmk2:2.6,flashZ:-1.0,muzzleZ:.95,tc:0xffd89a,tw:.02,tl:.02,dotY:.077,shake:.7},
   {name:'박격포 120mm',mortar:true,rate:.8,dmg:380,pellets:1,spread:0,hip:30,mag:1,reserve:4,maxRes:10,reload:1.1,kick:.06,auto:false,range:400,fall:false,move:.7,snd:'mortar',bloomAdd:.3,bloomDecay:1.2,recov:.4,vmk:1.2,vmk2:2,flashZ:-.8,muzzleZ:.8,tc:0xffd89a,tw:.02,tl:.02,dotY:.082,shake:.5},
   {name:'수류탄',grenade:true,rate:.55,dmg:280,pellets:0,spread:0,hip:0,mag:1,reserve:2,maxRes:2,reload:.9,kick:0,auto:false,range:60,fall:false,move:1,snd:'swish',bloomAdd:0,bloomDecay:2,recov:1,vmk:.4,vmk2:1,flashZ:0,muzzleZ:0,tc:0,tw:0,tl:0,dotY:.1},
   {name:'DESERT EAGLE',deagle:true,cues:[[.14,'magout'],[.77,'magin']],rate:.3,dmg:50,pellets:1,spread:.002,hip:14,mag:7,reserve:35,maxRes:70,reload:1.9,kick:.13,auto:false,range:150,fall:false,move:1,snd:'deagle',bloomAdd:.45,bloomDecay:1.6,recov:.5,vmk:1.2,vmk2:2.4,flashZ:-.3,muzzleZ:.28,tc:0xfff2c8,tw:.04,tl:.08,dotY:.098,shake:.7,wob:1.8},
-  {name:'AKM',ar:{release:false,add:0,cut:.6},cues:[[.14,'magout'],[.56,'magin'],[.82,'bolt']],rate:60/600,dmg:30,pellets:1,spread:.0045,hip:20,mag:30,reserve:150,maxRes:240,reload:2.6,kick:.0125,auto:true,range:95,fall:false,move:.95,snd:'ak',bloomAdd:.1,bloomDecay:1.8,recov:.6,vmk:.5,vmk2:1.2,flashZ:-1.02,muzzleZ:1.0,tc:0xffe0a0,tw:.035,tl:.06,dotY:akDot}
+  {name:'AKM',ar:{release:false,add:0,cut:.6},cues:[[.2,'magout'],[.63,'magin'],[.82,'bolt']],rate:60/600,dmg:30,pellets:1,spread:.0045,hip:20,mag:30,reserve:150,maxRes:240,reload:2.6,kick:.0125,auto:true,range:95,fall:false,move:.95,snd:'ak',bloomAdd:.1,bloomDecay:1.8,recov:.6,vmk:.5,vmk2:1.2,flashZ:-1.02,muzzleZ:1.0,tc:0xffe0a0,tw:.035,tl:.06,dotY:akDot}
 ];
 var WEAPONS=BASE.map(function(b){return Object.assign({},b);});
 var LASERC=[{id:'blue',name:'파랑',c:0x2f7dff},{id:'green',name:'초록',c:0x22ff4a},{id:'red',name:'빨강',c:0xff1f66},{id:'yellow',name:'노랑',c:0xffd814}];
@@ -6746,11 +6763,15 @@ function visual(dt,alpha){
     var ay=VM_POS.y+(-wv.dotY-VM_POS.y)*ad-by*.35*(1-ad)-dip-P.sway[1]*.5*(1-ad*.8)-spr*.05;
     var rlq=P.reloading?RLP[cur]:null,rlk=rlq?ss(0,.16,rpn)-ss(P.chMode&&cur===0?.9:.84,1,rpn):0;
     if(rlq){ax+=rlq[0]*rlk;ay+=rlq[1]*rlk;}
-    vm.position.set(ax,ay,VM_POS.z+vmKick*.045*wv.vmk2);
+    vm.position.set(ax,ay,VM_POS.z+vmKick*.045*wv.vmk2+(rlq?(rlq[5]||0)*rlk:0));
     vm.rotation.set(vmKick*.07*wv.vmk2*(1-ad*.6)+tilt*.6+spr*.18,spr*-.35+ry,P.sway[0]*.4*(1-ad)+tilt*rollK+rz);
     if(rlq)vm.rotation.set(vm.rotation.x+rlq[2]*rlk,vm.rotation.y+rlq[3]*rlk,vm.rotation.z+rlq[4]*rlk);
     if(chK){vm.position.x-=.11*chK;vm.position.y+=.025*chK;vm.position.z-=.1*chK;vm.rotation.z+=chR;}
     if(cur===9)deArms(rlk);
+    if(cur===0)armsDown(rHandR,rHandL,P.reloading?rlk*(1-(P.chMode?ss(.74,.8,rpn*P.reloadMax/wv.reload):0)):0);
+    if(cur===10)armsDown(null,akHandL,P.reloading?rlk*(1-(P.chMode?ss(.66,.72,rpn):0)):0);
+    if(cur===3)armsDown(awHandR,awHandL,rlk);
+    if(cur===5)armsDown(glHandR,glHandL,rlk);
     var scz=wv.scope?wv.zoom:0;
     if(scz){var st=sightG[cur]&&sightG[cur]['x'+scz];
     if(st&&st.userData.mask)st.userData.mask.visible=P.ads>.75;
