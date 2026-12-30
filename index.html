@@ -3426,7 +3426,7 @@ function deAnim(t){
 }
 var VM_POS=new THREE.Vector3(.2,-.2,-.42);
 /* reload pose per weapon: [x,y,pitch,yaw,roll] blended in while reloading so the mag well faces the player */
-var RLP={0:[-.1,.14,.5,.55,-.3],10:[-.1,.14,.5,.55,-.3],3:[-.16,.2,.4,.45,-.4],5:[-.1,.14,.4,.4,-.3],9:[-.14,.22,.45,.5,-.9]};
+var RLP={0:[-.13,.17,.62,.22,-.45],10:[-.1,.14,.5,.55,-.3],3:[-.16,.2,.4,.45,-.4],5:[-.1,.14,.4,.4,-.3],9:[-.14,.22,.45,.5,-.9]};
 
 /* ---------- shared weapon data ---------- */
 var BASE=[
@@ -6741,6 +6741,7 @@ function visual(dt,alpha){
     if(knTrail&&cur!==4)knTrail.visible=false;
     if(P.swapT>0){var sp=P.swapT/[.32,.32,.5,.55,.3,.3,.7,.45,.35,.34,.32][cur];dip+=Math.sin(sp*Math.PI*.5)*.2;}
     var wv=WEAPONS[cur],spr=P.sprinting?1:0,ad=P.ads;
+    if(cur===0&&P.reloading)spr*=1-(ss(0,.16,rpn)-ss(P.chMode?.9:.84,1,rpn));   /* HK416: same reload pose standing or running */
     var ax=VM_POS.x*(1-ad)+Math.cos(P.bob)*.012*bobSm*(1-ad)-P.sway[0]*.6*(1-ad*.8);
     var ay=VM_POS.y+(-wv.dotY-VM_POS.y)*ad-by*.35*(1-ad)-dip-P.sway[1]*.5*(1-ad*.8)-spr*.05;
     var rlq=P.reloading?RLP[cur]:null,rlk=rlq?ss(0,.16,rpn)-ss(P.chMode&&cur===0?.9:.84,1,rpn):0;
