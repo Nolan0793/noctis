@@ -2831,18 +2831,19 @@ var sgHandR=mkHandV(scat);sgHandR.g.position.set(0,-.072,.165);sgHandR.h.rotatio
 var sgHandL=mkHandH(scat);sgHandL.position.set(0,-.072,-.27);
 var mShellR=new THREE.MeshPhongMaterial({color:0xb02a22,shininess:30,specular:0x331111});
 var sgShell=new THREE.Group(),sgFa=sgHandL.children[sgHandL.children.length-1];sgShell.visible=false;sgHandL.add(sgShell);sgHandL.add(sgFa);   /* armsDown swings the last child: keep that the forearm */
-sgShell.position.set(0,.036,-.098);cyl(sgShell,mShellR,.023,.052,0,0,0);cyl(sgShell,mBrass,.025,.016,0,0,.033);cyl(sgShell,mCopper,.011,.003,0,0,.0415);cyl(sgShell,mBlk2,.017,.004,0,0,-.027);
+sgShell.position.set(0,.026,-.068);cyl(sgShell,mShellR,.023,.052,0,0,0);cyl(sgShell,mBrass,.025,.016,0,0,.033);cyl(sgShell,mCopper,.011,.003,0,0,.0415);cyl(sgShell,mBlk2,.017,.004,0,0,-.027);
 mkSights(1,scat,.055,0,-.595);var scatDot=.092;
-var SG={g:[0,-.072,-.27],c:[-.13,-.28,.08],p:[-.004,-.121,.173],port:[0,-.091,.138],in_:[0,-.063,.003]},sgEmpty=false;
+var SG={g:[0,-.072,-.27],c:[.085,-.1,.13],p:[.022,-.09,.135],port:[.019,-.067,.105],in_:[.019,-.052,.01],roll:1},sgEmpty=false;   /* points are in gun space: with the gun rolled over, +x is down on screen */
 /* M870: pump after each shot; reload feeds one shell at a time into the bottom port, racking once if it was run dry */
 function shotAnim(t){
   var L=sgHandL,pp=pumpT>0?PUMP-pumpT:0,pull=.095*(ss(.09,.2,pp)-ss(.24,.37,pp));
   pump.position.z=pull;sgBolt.position.z=.02+pull*.8;
-  if(t<0){sgLift.rotation.x=0;L.position.set(SG.g[0],SG.g[1],SG.g[2]+pull);sgShell.visible=false;RA.dip=RA.rz=RA.ry=0;
+  if(t<0){sgLift.rotation.x=0;L.rotation.z=0;L.position.set(SG.g[0],SG.g[1],SG.g[2]+pull);sgShell.visible=false;RA.dip=RA.rz=RA.ry=0;
     var k=pull/.095*(1-P.ads);RA.tilt=.03*k;RA.rz=-.1*(ss(.06,.16,pp)-ss(.3,.43,pp))*(1-P.ads);RA.dip=.008*k;return RA;}
   var T=P.reloadMax,env=ss(0,.3,t)-ss(T-.3,T,t);
   RA.dip=.02*env;RA.tilt=.06*env;RA.rz=-.08*env;RA.ry=.03*env;
   var sv=false;
+  L.rotation.z=SG.roll*env;   /* the hand stays palm-up to the viewer while the gun is rolled */
   if(t<.35)lerp3(L,SG.g,SG.c,ss(0,.35,t));
   else if(t>T-.3)lerp3(L,SG.c,SG.g,ss(T-.3,T,t));
   else{
@@ -7048,7 +7049,7 @@ function visual(dt,alpha){
     if(cur===10)armsDown(null,akHandL,P.reloading?rlk*(1-(P.chMode?ss(.66,.72,rpn):0)):0);
     if(cur===2){pkStock.visible=P.ads<.6;}
     if(cur===3)awStock.visible=!(sightSel[3]==='iron'&&P.ads>=.6);
-    if(cur===1){armsDown(sgHandR,sgHandL,rlk);sgFa.scale.set(1-.4*rlk,1-.4*rlk,1);sgHandL.scale.setScalar(1-.14*rlk);}   /* slim forearm, so the port stays in view */
+    if(cur===1){armsDown(sgHandR,sgHandL,rlk);sgFa.scale.set(1-.3*rlk,1-.3*rlk,1);sgHandL.scale.setScalar(1-.08*rlk);}   /* slim forearm, so the port stays in view */
     if(cur===2)armsDown(pkHandR,pkHandL,rlk);
     if(cur===3)armsDown(awHandR,awHandL,rlk);
     if(cur===5)armsDown(glHandR,glHandL,rlk);
