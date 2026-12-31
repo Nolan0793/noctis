@@ -2797,13 +2797,17 @@ part(rifle,mSteel,.01,.016,.03,.034,.036,.042);                            // br
 mkSights(0,rifle,.072,-.02,-.55);var rifleDot=.109;
 
 /* ===== M870: pump-action — steel receiver, barrel over tube magazine, walnut pump forend and stock, bead sight ===== */
-part(scat,mBlk,.058,.07,.27,0,-.006,.025);                    // receiver
+/* receiver, hollow underneath at the loading port: solid top, two side walls, floor ahead of and behind the opening */
+part(scat,mBlk,.058,.039,.27,0,.0095,.025);
+[-.023,.023].forEach(function(x){part(scat,mBlk,.012,.031,.092,x,-.0255,0);});
+part(scat,mBlk,.058,.031,.064,0,-.0255,-.078);part(scat,mBlk,.058,.031,.114,0,-.0255,.103);
 cyl(scat,mBlk,.056,.27,0,.019,.025);                          // rounded receiver top
 part(scat,mBlk2,.026,.008,.19,0,.049,.02);                    // optic base
 for(var sgk=0;sgk<9;sgk++)part(scat,mSteel2,.028,.003,.009,0,.054,-.06+sgk*.021);
 part(scat,mBlk2,.006,.036,.09,.028,.012,.02);                 // ejection port (right)
 var sgBolt=part(scat,mSteel,.006,.026,.075,.0305,.012,.02);
-part(scat,mBlk2,.04,.006,.085,0,-.043,.0);part(scat,mAlu,.028,.005,.066,0,-.046,.0);   // loading port + lifter
+part(scat,mBlk2,.034,.002,.092,0,-.0095,0);                   // dark inside of the loading port
+var sgLift=new THREE.Group();sgLift.position.set(0,-.04,.045);scat.add(sgLift);part(sgLift,mAlu,.031,.003,.088,0,0,-.045);part(sgLift,mSteel2,.012,.004,.05,0,-.0015,-.045);   // lifter: swings up inside as a shell goes in
 [-.022,.022].forEach(function(x){part(scat,mEdge,.004,.005,.093,x,-.045,0);});[-.045,.045].forEach(function(z){part(scat,mEdge,.048,.005,.004,0,-.045,z);});   // bevelled edge of the port
 [[-.02,.07],[-.02,-.075]].forEach(function(q){var pn=cyl(scat,mSteel2,.009,.062,0,q[0],q[1]);pn.rotation.y=Math.PI/2;});   // trigger-plate pins
 part(scat,mBlk2,.014,.006,.09,0,-.068,.085);part(scat,mBlk2,.014,.03,.007,0,-.055,.043);   // trigger guard
@@ -2826,15 +2830,15 @@ part(scat,mBlk2,.046,.112,.022,0,-.077,.468);part(scat,mAlu,.047,.112,.004,0,-.0
 var sgHandR=mkHandV(scat);sgHandR.g.position.set(0,-.072,.165);sgHandR.h.rotation.x=-.5;
 var sgHandL=mkHandH(scat);sgHandL.position.set(0,-.072,-.27);
 var mShellR=new THREE.MeshPhongMaterial({color:0xb02a22,shininess:30,specular:0x331111});
-var sgShell=new THREE.Group();sgShell.visible=false;sgHandL.add(sgShell);
-sgShell.position.set(0,.032,-.05);cyl(sgShell,mShellR,.023,.052,0,0,0);cyl(sgShell,mBrass,.025,.016,0,0,.033);cyl(sgShell,mCopper,.011,.003,0,0,.0415);cyl(sgShell,mBlk2,.017,.004,0,0,-.027);
+var sgShell=new THREE.Group(),sgFa=sgHandL.children[sgHandL.children.length-1];sgShell.visible=false;sgHandL.add(sgShell);sgHandL.add(sgFa);   /* armsDown swings the last child: keep that the forearm */
+sgShell.position.set(0,.036,-.098);cyl(sgShell,mShellR,.023,.052,0,0,0);cyl(sgShell,mBrass,.025,.016,0,0,.033);cyl(sgShell,mCopper,.011,.003,0,0,.0415);cyl(sgShell,mBlk2,.017,.004,0,0,-.027);
 mkSights(1,scat,.055,0,-.595);var scatDot=.092;
-var SG={g:[0,-.072,-.27],c:[-.13,-.28,.08],p:[-.004,-.125,.14],port:[-.001,-.092,.095],in_:[0,-.059,-.012]},sgEmpty=false;
+var SG={g:[0,-.072,-.27],c:[-.13,-.28,.08],p:[-.004,-.121,.173],port:[0,-.091,.138],in_:[0,-.063,.003]},sgEmpty=false;
 /* M870: pump after each shot; reload feeds one shell at a time into the bottom port, racking once if it was run dry */
 function shotAnim(t){
   var L=sgHandL,pp=pumpT>0?PUMP-pumpT:0,pull=.095*(ss(.09,.2,pp)-ss(.24,.37,pp));
   pump.position.z=pull;sgBolt.position.z=.02+pull*.8;
-  if(t<0){L.position.set(SG.g[0],SG.g[1],SG.g[2]+pull);sgShell.visible=false;RA.dip=RA.rz=RA.ry=0;
+  if(t<0){sgLift.rotation.x=0;L.position.set(SG.g[0],SG.g[1],SG.g[2]+pull);sgShell.visible=false;RA.dip=RA.rz=RA.ry=0;
     var k=pull/.095*(1-P.ads);RA.tilt=.03*k;RA.rz=-.1*(ss(.06,.16,pp)-ss(.3,.43,pp))*(1-P.ads);RA.dip=.008*k;return RA;}
   var T=P.reloadMax,env=ss(0,.3,t)-ss(T-.3,T,t);
   RA.dip=.02*env;RA.tilt=.06*env;RA.rz=-.08*env;RA.ry=.03*env;
@@ -2843,13 +2847,14 @@ function shotAnim(t){
   else if(t>T-.3)lerp3(L,SG.c,SG.g,ss(T-.3,T,t));
   else{
     var q=((t-.35)%.48)/.48;
-    if(q<.4){lerp3(L,SG.c,SG.p,ss(0,.4,q));sv=true;}
-    else if(q<.52){lerp3(L,SG.p,SG.port,ss(.4,.52,q));sv=true;}            /* nose up to the port */
-    else if(q<.72){lerp3(L,SG.port,SG.in_,ss(.54,.7,q));sv=q<.7;RA.dip-=.008*Math.max(0,1-Math.abs(q-.66)/.06);}   /* thumb it forward into the tube */
-    else lerp3(L,SG.in_,SG.c,ss(.72,1,q));
-    sgShell.rotation.x=q<.54?.38:.38*(1-ss(.54,.68,q));
+    if(q<.3){lerp3(L,SG.c,SG.p,ss(0,.3,q));sv=true;}
+    else if(q<.42){lerp3(L,SG.p,SG.port,ss(.3,.42,q));sv=true;}            /* nose up to the port */
+    else if(q<.82){lerp3(L,SG.port,SG.in_,ss(.43,.8,q));sv=q<.8;RA.dip-=.008*Math.max(0,1-Math.abs(q-.77)/.06);}   /* lifter gives way; thumb it forward into the tube */
+    else lerp3(L,SG.in_,SG.c,ss(.82,1,q));
+    sgShell.rotation.x=q<.45?.38:.38*(1-ss(.45,.66,q));
+    sgLift.rotation.x=.42*(ss(.33,.44,q)-ss(.82,.92,q));
   }
-  sgShell.visible=sv;
+  sgShell.visible=sv;if(!sv&&t<.35)sgLift.rotation.x=0;
   return RA;
 }
 /* ===== PKM: stamped receiver, hinged feed cover, fluted barrel, wooden stock, right-side belt box ===== */
@@ -3680,7 +3685,7 @@ function deAnim(t){
 }
 var VM_POS=new THREE.Vector3(.2,-.2,-.42);
 /* reload pose per weapon: [x,y,pitch,yaw,roll] blended in while reloading so the mag well faces the player */
-var RLP={6:[-.09,.05,.08,.5,0,.1],1:[-.1,.2,.2,.8,-2.6],2:[-.15,.15,.24,.22,.22],0:[-.13,.21,.62,.22,-.55],10:[-.12,.25,.5,.5,-.65],3:[-.16,.29,.4,.42,-.7],5:[-.16,.27,.4,.45,-.9,-.2],9:[-.14,.22,.45,.5,-.9]};
+var RLP={6:[-.09,.05,.08,.5,0,.1],1:[-.1,.24,.3,.45,-1.4],2:[-.15,.15,.24,.22,.22],0:[-.13,.21,.62,.22,-.55],10:[-.12,.25,.5,.5,-.65],3:[-.16,.29,.4,.42,-.7],5:[-.16,.27,.4,.45,-.9,-.2],9:[-.14,.22,.45,.5,-.9]};
 
 /* ---------- shared weapon data ---------- */
 var BASE=[
@@ -7021,7 +7026,7 @@ function visual(dt,alpha){
     if(cur===10)armsDown(null,akHandL,P.reloading?rlk*(1-(P.chMode?ss(.66,.72,rpn):0)):0);
     if(cur===2){pkStock.visible=P.ads<.6;}
     if(cur===3)awStock.visible=!(sightSel[3]==='iron'&&P.ads>=.6);
-    if(cur===1)armsDown(sgHandR,sgHandL,rlk);
+    if(cur===1){armsDown(sgHandR,sgHandL,rlk);sgFa.scale.set(1-.4*rlk,1-.4*rlk,1);sgHandL.scale.setScalar(1-.14*rlk);}   /* slim forearm, so the port stays in view */
     if(cur===2)armsDown(pkHandR,pkHandL,rlk);
     if(cur===3)armsDown(awHandR,awHandL,rlk);
     if(cur===5)armsDown(glHandR,glHandL,rlk);
