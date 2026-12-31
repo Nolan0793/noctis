@@ -3011,7 +3011,6 @@ part(glock,mBlk2,.029,.024,.17,0,.006,-.04);                   // frame
 part(glock,mBlk2,.03,.01,.05,0,-.002,-.105);                   // accessory rail
 cyl(glock,mSteel,.012,.02,0,.036,-.162);                       // barrel tip
 part(glock,mBlk2,.004,.014,.05,.0165,.04,-.04);                // ejection port
-part(glock,mAlu,.006,.012,.016,-.019,.035,.03);                // fire selector (G18)
 var glGrip=part(glock,mBlk2,.032,.1,.055,0,-.052,.045);glGrip.rotation.x=-.18;
 part(glock,mBlk2,.01,.008,.06,0,-.01,-.03);part(glock,mBlk2,.01,.026,.008,0,-.004,-.058);   // trigger guard
 part(glock,mAlu,.005,.02,.006,0,.0,-.025);                     // trigger
@@ -3038,24 +3037,44 @@ part(glock,mAlu,.0325,.004,.014,0,.012,-.02);part(glock,mAlu,.004,.007,.012,-.01
 cyl(glock,mBlk2,.008,.022,0,.036,-.163);cyl(glock,mSteel2,.007,.012,0,.019,-.158);
 cuts(glock,mAlu,.0335,.002,.004,-.075,.048,4,.008);
 var glSlide=slideOf(glock,function(m){return m.position.y>=.03&&m.position.z>-.155;});
-cyl(glock,mSteel,.014,.13,0,.036,-.09);                        // barrel under the slide
+cyl(glock,mSteel,.018,.135,0,.0355,-.093);                      // barrel under the slide
+cyl(glock,mBlk,.011,.003,0,.0355,-.172);cyl(glock,mSteel2,.019,.006,0,.0355,-.158);part(glock,mAlu,.012,.002,.03,0,.0452,-.035);   // muzzle, crown, chamber hood
+part(glock,mBlk2,.029,.015,.034,0,.0095,-.14);                  // dust cover reaching the muzzle
+for(var gr_=0;gr_<3;gr_++){part(glock,mBlk,.0302,.004,.004,0,-.004,-.092-gr_*.011);}   // rail notches
+for(gr_=0;gr_<3;gr_++){part(glock,mBlk,.02,.01,.006,0,-.03-gr_*.022,.016+gr_*.004).rotation.x=-.18;}   // finger grooves
+[-.0163,.0163].forEach(function(x){var pn=part(glock,mBlk,.001,.06,.034,x,-.058,.048);pn.rotation.x=-.18;});   // textured grip panels
+/* slide lettering and the round fire selector at its rear */
+function glText(txt,w,z){var t=mkTex(256,48,function(c){c.clearRect(0,0,256,48);c.fillStyle='#b9bdc2';c.font='bold 23px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,128,25);});
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*48/256),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.position.set(-.0157,.033,z);m.rotation.y=-Math.PI/2;glSlide.add(m);}
+glText('GLOCK 18C  AUSTRIA',.078,-.092);glText('9x19',.05,-.022);
+cylX(glSlide,mBlk2,.015,.0345,0,.035,.031);cylX(glSlide,mSteel2,.009,.036,0,.035,.031);part(glSlide,mBlk,.0368,.0022,.009,0,.035,.031).rotation.x=.6;
 mkSights(5,glock,.052,-.02,-.15,.9);for(var gsk in sightG[5])glSlide.add(sightG[5][gsk]);var GLS=1.45,glockDot=.089;glock.scale.setScalar(GLS);
 
 /* ===== Desert Eagle .50AE: long stainless barrel with a ribbed top rail, heavy slide, black grip ===== */
 var mDe=new THREE.MeshPhongMaterial({color:0xc4c9d0,shininess:90,specular:0x8a8f96}),mDe2=new THREE.MeshPhongMaterial({color:0x9ea4ac,shininess:70,specular:0x666a70});
 var deagle=new THREE.Group();
-part(deagle,mDe,.034,.03,.275,0,.04,-.09);                       // barrel block / upper
-part(deagle,mDe,.02,.012,.2,0,.06,-.125);                        // raised top rib
-for(var dri=0;dri<7;dri++)part(deagle,mDe2,.022,.004,.012,0,.067,-.2+dri*.024);   // rail ribs
-part(deagle,mDe,.037,.038,.085,0,.04,.018);                      // slide rear
-for(var dsi=0;dsi<5;dsi++)part(deagle,mDe2,.0385,.03,.004,0,.04,-.012+dsi*.014);   // slide serrations
+part(deagle,mDe,.034,.03,.172,0,.04,-.141);                      // fixed barrel block, chamber end at z -.055
+part(deagle,mDe,.02,.012,.17,0,.06,-.14);                        // raised top rib
+for(var dri=0;dri<7;dri++)part(deagle,mDe2,.022,.004,.012,0,.067,-.205+dri*.022);   // rail ribs
+for(dri=0;dri<3;dri++){part(deagle,mBlk,.0352,.02,.004,0,.046,-.217+dri*.01);}      // muzzle brake slots
+cyl(deagle,mDe2,.029,.012,0,.04,-.052);cyl(deagle,mBlk,.014,.002,0,.04,-.0455);     // chamber face
+for(dri=0;dri<6;dri++){var dl_=dri*1.0472;part(deagle,mBlk2,.005,.005,.002,Math.cos(dl_)*.01,.04+Math.sin(dl_)*.01,-.0455);}   // locking lugs
+/* everything on the slide: breech section, rear block, slanted serrations, ambidextrous safety and the two arms running under the barrel */
+var deSl=new THREE.Group();deagle.add(deSl);
+part(deSl,mDe,.035,.03,.031,0,.04,-.0395);                       // breech section (closes against the barrel)
+part(deSl,mDe,.037,.038,.085,0,.04,.018);                        // rear block
+for(var dsi=0;dsi<7;dsi++)part(deSl,mDe2,.0385,.033,.0032,0,.04,-.016+dsi*.0085).rotation.x=.42;   // slanted serrations
+cylX(deSl,mBlk,.012,.043,0,.048,.038);part(deSl,mBlk,.043,.006,.018,0,.046,.03);   // safety drum + lever, both sides
+cylX(deSl,mAlu,.004,.0445,0,.048,.038);
+[-.0178,.0178].forEach(function(x){part(deSl,mDe,.0034,.012,.15,x,.0275,-.096);part(deSl,mEdge,.0038,.0016,.15,x,.0336,-.096);part(deSl,mDe2,.0036,.009,.02,x,.0285,-.028).rotation.x=.42;});   // slide arms
 part(deagle,mDe2,.032,.022,.21,0,.012,-.05);                     // frame
 part(deagle,mBlk2,.03,.008,.1,0,-.002,-.16);                     // under rail
 cyl(deagle,mBlk,.016,.012,0,.04,-.232);                          // muzzle
-part(deagle,mBlk,.006,.018,.014,0,.064,.058);                    // hammer
-part(deagle,mBlk,.004,.012,.022,-.0195,.045,.03);                // safety lever
-part(deagle,mBlk,.004,.008,.02,.0195,.02,-.02);                  // slide stop
+part(deagle,mBlk,.007,.022,.01,0,.028,.064).rotation.x=-.35;cylX(deagle,mBlk2,.009,.008,0,.019,.062);   // cocked hammer on the frame
+part(deagle,mBlk,.004,.008,.02,-.0185,.016,-.012);cylX(deagle,mBlk2,.008,.039,0,.012,-.052);cylX(deagle,mBlk,.007,.039,0,-.002,.012);   // slide stop, takedown pin, mag catch
+for(var dur_=0;dur_<8;dur_++)part(deagle,mDe2,.031,.004,.006,0,-.0075,-.202+dur_*.012);   // under-rail teeth
 var deGrip=part(deagle,mBlk2,.035,.115,.062,0,-.058,.05);deGrip.rotation.x=-.2;
+[-.0181,.0181].forEach(function(x){var md=cylX(deagle,mAlu,.015,.001,x,-.052,.048);for(var k=0;k<6;k++)part(deagle,mBlk,.0012,.0024,.04,x,-.075-k*.0075,.054+k*.0015);});   // grip medallion + checkering
 part(deagle,mDe2,.036,.014,.064,0,-.008,.045);                   // grip top / beavertail
 part(deagle,mDe2,.01,.008,.065,0,-.012,-.03);part(deagle,mDe2,.01,.03,.008,0,-.006,-.06);   // trigger guard
 part(deagle,mBlk,.005,.02,.006,0,0,-.022);                       // trigger
@@ -3075,8 +3094,10 @@ var deHandR=mkHandV(deagle);deHandR.g.position.set(0,-.058,.05);deHandR.h.rotati
 var deHandL=mkHandH(deagle);deHandL.position.set(DEK.g[0],DEK.g[1],DEK.g[2]);
 pins(deagle,.017,[[.01,-.02],[.012,-.11],[.014,.02]],.007);
 sides(deagle,mSteel2,.0182,.002,.009,.009,-.056,.052);sides(deagle,mBlk2,.0172,.0015,.004,.1,.052,-.13);
-var deSlide=slideOf(deagle,function(m){var q=m.position;return (q.y===.04&&q.z>-.05)||(q.x===-.0195&&q.y===.045);});
-mkSights(9,deagle,.066,-.03,-.2);deSlide.add(sightG[9].iron,sightG[9].red,sightG[9].x2,sightG[9].x3,sightG[9].x4);
+mkSights(9,deagle,.066,-.03,-.2);
+var deSlide=deSl;deSlide.add(sightG[9].iron);
+/* the front blade belongs to the barrel, not the slide */
+(function(){var fr=sightG[9].iron.children.filter(function(m){return m.position.z<-.1;});var hold=new THREE.Group();deagle.add(hold);fr.forEach(function(m){hold.add(m);});var rear=sightG[9].iron;sightG[9].iron={set visible(v){rear.visible=hold.visible=v;}};})();
 /* full-auto kit: folding wire stock off the back of the grip */
 var deStock=new THREE.Group();deagle.add(deStock);deStock.visible=false;
 part(deStock,mBlk,.03,.03,.03,0,-.03,.09);part(deStock,mBlk2,.008,.008,.17,-.013,-.02,.19);part(deStock,mBlk2,.008,.008,.17,.013,-.02,.19);
@@ -3565,7 +3586,7 @@ function glockAnim(t){
   var L=glHandL,o=GLK,a=-.18,B0=GLK.base,H=[0,glMag.ext.visible?-.235:-.2,.045],S=.085;
   L.rotation.z=0;
   if(wm_[5]>0)glDry=null;else if(!glDry)glDry=Math.random()<.5?'release':'handle';
-  glSlide.position.z=glDry==='release'?.036:0;
+  glSlide.position.z=glDry==='release'?.052:0;
   if(t<0){
     L.position.set(o.g[0],o.g[1],o.g[2]);magAt(glMag,B0,a,a,0,H);glMag.visible=true;glMag2.visible=false;L.rotation.x=0;
     RA.dip=RA.tilt=RA.rz=RA.ry=0;return RA;
@@ -3582,7 +3603,7 @@ function glockAnim(t){
   else if(t<.8){h=magAt(glMag2,B0,a,a,S*(1-ss(.68,.77,t)),H);L.position.set(h[0],h[1],h[2]);glMag.visible=false;glMag2.visible=true;}
   else lerp3(L,M,o.g,ss(.82,1,t));
   RA.dip+=.025*Math.max(0,1-Math.abs(t-.76)/.03);
-  if(sp.p>0)slideAct(L,M,o.g,glSlide,sp.p,.036,[-.004,.068,.025],[-.04,-.012,.038]);
+  if(sp.p>0)slideAct(L,M,o.g,glSlide,sp.p,.052,[-.004,.068,.025],[-.04,-.012,.038]);
   return RA;
 }
 /* RPG-7: the left hand fetches a warhead, lines it up in front of the muzzle, pushes it home and twists it to seat */
@@ -3618,7 +3639,7 @@ function slideAct(L,M,g,slide,p,trav,over,stop){
     slide.position.z=trav*(1-ss(.49,.55,p));
     RA.dip+=.02*Math.max(0,1-Math.abs(p-.53)/.08);
   }else{                               /* slingshot: pinch the rear of the slide, draw it back and let go */
-    var full=trav+.012,pull=full*ss(.36,.56,p),back=[over[0],over[1],over[2]+full];
+    var full=trav+.006,pull=full*ss(.36,.56,p),back=[over[0],over[1],over[2]+full];
     if(p<.34){q=ss(0,.34,p);lerp3(L,M,over,q);L.position.x-=.06*Math.sin(q*Math.PI);}
     else if(p<.6)L.position.set(over[0],over[1],over[2]+pull);
     else if(p<.72)L.position.set(back[0]-.01*ss(.6,.72,p),back[1],back[2]+.03*ss(.6,.72,p));
@@ -3680,7 +3701,7 @@ function deAnim(t){
   else if(t<.8){deMag.visible=false;deMag2.visible=true;slide(deMag2,o.S*(1-ss(.68,.78,t)));}
   else{lerp3(L,M,o.g,ss(.82,1,t));deMag.position.set(0,0,0);}
   RA.dip+=.025*Math.max(0,1-Math.abs(t-.79)/.03);
-  if(sp.p>0)slideAct(L,M,o.g,deSlide,sp.p,.045,[-.004,.08,.03],null);
+  if(sp.p>0)slideAct(L,M,o.g,deSlide,sp.p,.075,[-.004,.08,.03],null);
   return RA;
 }
 var VM_POS=new THREE.Vector3(.2,-.2,-.42);
@@ -6687,6 +6708,7 @@ function buySight(i,o){
 }
 var DE_AUTO={id:'auto',name:'자동연사 키트',desc:'자동 연사 (분당 200발), 개머리판 장착, 반동 증가',base:300};
 function buyAtt(i,a){
+  if(i===6)return;
   var c=a.id==='auto'?a.base:priceOf(i,a);if(!own[i]||have[i][a.id]||coins<c)return;
   var oldMag=WEAPONS[i].mag;
   coins-=c;have[i][a.id]=true;rebuild(i);
@@ -6716,8 +6738,8 @@ function renderShop(){
     else if(cur_)srow(list,o.name,o.desc,'장착됨',null,true,'owned');
     else srow(list,o.id==='iron'?'조준기 제거':o.name,o.desc,o.id==='iron'?'무료 제거':(owned?'장착':'◆ '+o.price),function(){buySight(i,o);},!owned&&coins<o.price);
   });
-  sec(list,'부착물');
-  (i===9?ATT.concat([DE_AUTO]):ATT).forEach(function(a){
+  if(i!==6)sec(list,'부착물');
+  (i===6?[]:(i===9?ATT.concat([DE_AUTO]):ATT)).forEach(function(a){
     var c=a.id==='auto'?a.base:priceOf(i,a);
     if(have[i][a.id])srow(list,a.name,(i===5&&a.id==='mag')?'100발 드럼 탄창 (기본 33발)':((i===9&&a.id==='mag')?'17발 확장 탄창 (기본 7발)':a.desc),'장착됨',null,true,'owned');
     else srow(list,a.name,own[i]?((i===5&&a.id==='mag')?'100발 드럼 탄창 (기본 33발)':((i===9&&a.id==='mag')?'17발 확장 탄창 (기본 7발)':a.desc)):'총기를 먼저 구매하세요',own[i]?'◆ '+c:'잠김',function(){buyAtt(i,a);},!own[i]||coins<c);
