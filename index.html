@@ -2832,17 +2832,18 @@ var sgHandL=mkHandH(scat);sgHandL.position.set(0,-.072,-.27);
 var mShellR=new THREE.MeshPhongMaterial({color:0xb02a22,shininess:30,specular:0x331111});
 var sgShell=new THREE.Group(),sgFa=sgHandL.children[sgHandL.children.length-1];sgShell.visible=false;sgHandL.add(sgShell);sgHandL.add(sgFa);   /* armsDown swings the last child: keep that the forearm */
 sgShell.position.set(0,.026,-.068);cyl(sgShell,mShellR,.023,.052,0,0,0);cyl(sgShell,mBrass,.025,.016,0,0,.033);cyl(sgShell,mCopper,.011,.003,0,0,.0415);cyl(sgShell,mBlk2,.017,.004,0,0,-.027);
+var sgIn=sgShell.clone();sgIn.rotation.order='ZYX';sgIn.visible=false;scat.add(sgIn);   /* the same shell, free of the hand, as it slides up into the port */
 mkSights(1,scat,.055,0,-.595);var scatDot=.092;
 var SG={g:[0,-.072,-.27],c:[.085,-.1,.13],p:[.022,-.09,.135],port:[.019,-.067,.105],in_:[.019,-.052,.01],roll:1},sgEmpty=false;   /* points are in gun space: with the gun rolled over, +x is down on screen */
 /* M870: pump after each shot; reload feeds one shell at a time into the bottom port, racking once if it was run dry */
 function shotAnim(t){
   var L=sgHandL,pp=pumpT>0?PUMP-pumpT:0,pull=.095*(ss(.09,.2,pp)-ss(.24,.37,pp));
   pump.position.z=pull;sgBolt.position.z=.02+pull*.8;
-  if(t<0){sgLift.rotation.x=0;L.rotation.z=0;L.position.set(SG.g[0],SG.g[1],SG.g[2]+pull);sgShell.visible=false;RA.dip=RA.rz=RA.ry=0;
+  if(t<0){sgIn.visible=false;sgLift.rotation.x=0;L.rotation.z=0;L.position.set(SG.g[0],SG.g[1],SG.g[2]+pull);sgShell.visible=false;RA.dip=RA.rz=RA.ry=0;
     var k=pull/.095*(1-P.ads);RA.tilt=.03*k;RA.rz=-.1*(ss(.06,.16,pp)-ss(.3,.43,pp))*(1-P.ads);RA.dip=.008*k;return RA;}
   var T=P.reloadMax,env=ss(0,.3,t)-ss(T-.3,T,t);
   RA.dip=.02*env;RA.tilt=.06*env;RA.rz=-.08*env;RA.ry=.03*env;
-  var sv=false;
+  var sv=false;sgIn.visible=false;
   L.rotation.z=SG.roll*env;   /* the hand stays palm-up to the viewer while the gun is rolled */
   if(t<.35)lerp3(L,SG.g,SG.c,ss(0,.35,t));
   else if(t>T-.3)lerp3(L,SG.c,SG.g,ss(T-.3,T,t));
@@ -2850,10 +2851,13 @@ function shotAnim(t){
     var q=((t-.35)%.48)/.48;
     if(q<.3){lerp3(L,SG.c,SG.p,ss(0,.3,q));sv=true;}
     else if(q<.42){lerp3(L,SG.p,SG.port,ss(.3,.42,q));sv=true;}            /* nose up to the port */
-    else if(q<.82){lerp3(L,SG.port,SG.in_,ss(.43,.8,q));sv=q<.8;RA.dip-=.008*Math.max(0,1-Math.abs(q-.77)/.06);}   /* lifter gives way; thumb it forward into the tube */
-    else lerp3(L,SG.in_,SG.c,ss(.82,1,q));
-    sgShell.rotation.x=q<.45?.38:.38*(1-ss(.45,.66,q));
-    sgLift.rotation.x=.42*(ss(.33,.44,q)-ss(.82,.92,q));
+    else if(q<.72){lerp3(L,SG.port,SG.in_,ss(.42,.64,q));RA.dip-=.008*Math.max(0,1-Math.abs(q-.62)/.07);   /* lifter gives way; thumb it forward into the tube */
+      if(q<.66){var u=ss(.42,.53,q),v=ss(.53,.66,q),x0=SG.port[0]-.026*Math.sin(SG.roll),y0=SG.port[1]+.026*Math.cos(SG.roll),z0=SG.port[2]-.068;
+        sgIn.visible=true;sgIn.rotation.set(.38*(1-u),0,SG.roll);   /* up through the port, then forward into the solid receiver until none of it is left */
+        sgIn.position.set(x0*(1-u),y0+(-.031-y0)*u+.008*v,z0+(.022-z0)*u-.114*v);}}
+    else lerp3(L,SG.in_,SG.c,ss(.72,1,q));
+    sgShell.rotation.x=.38;
+    sgLift.rotation.x=.42*(ss(.33,.44,q)-ss(.68,.8,q));
   }
   sgShell.visible=sv;if(!sv&&t<.35)sgLift.rotation.x=0;
   return RA;
@@ -4833,7 +4837,7 @@ function weaponUpdate(dt){
     }
   }
   if(!w.melee&&!GRS.cook&&wm_[cur]<=0&&wr_[cur]>0&&!P.reloading&&P.swapT<=0&&P.fireCd<=0)startReload();
-  if(P.reloading&&w.shell&&firing&&wm_[cur]>0&&P.reloadT>.3&&(w.auto||!latch)){P.reloading=false;sgShell.visible=false;}
+  if(P.reloading&&w.shell&&firing&&wm_[cur]>0&&P.reloadT>.3&&(w.auto||!latch)){P.reloading=false;sgShell.visible=sgIn.visible=false;}
   if(w.grenade){if(firing)grPull();grHold(dt);}
   else if(firing&&P.fireCd<=0&&!P.reloading&&P.swapT<=0){
     if(w.auto||!latch){fire();latch=true;}
