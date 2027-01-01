@@ -5706,12 +5706,12 @@ function hlLegPose(L,hip,ft,px,py){
 /* sit, rise, walk, door, anchor, kick, grab: poses everything inside the cabin and returns the eye position (helicopter axes) */
 function hlCabPose(rt){
   var C=hl.cab,t=hlS(rt),dz=hlDoorZ(t);C.door.position.z=dz;C.lamp.material.color.setHex(t<5?0xff3a30:0x3cff6a);
-  var intro=rt<HL_I+1.25,wu=Math.max(0,Math.min(1,(rt-2.2)/1.45)),eye,lx,rx_,ly=-.67,ry_=-.67;
+  var intro=rt<HL_I+1.25,wu=Math.max(0,Math.min(1,(rt-2.25)/1.1)),eye,lx,rx_,ly=-.67,ry_=-.67;
   if(intro){
-    eye=hlKey([[0,-.75,.38,0],[1.1,-.75,.38,0],[1.6,-.56,.46,0],[2.2,-.45,.75,0]],rt);
+    eye=hlKey([[0,-.75,.38,0],[1.1,-.75,.38,0],[1.6,-.5,.46,0],[2.2,-.3,.75,0]],rt);
     var i_=wu<.5?0:1,f_=wu*2-i_,hump=(wu>0&&wu<1)?Math.sin(ss(.05,.95,f_)*Math.PI):0;
-    if(wu>0){eye=[-.45+.4*(i_+ss(.1,.95,f_))/2,.75+hump*.028,(i_?-1:1)*hump*.032];}   /* weight over the standing foot */
-    var lk=Math.max(0,Math.min(1,(wu-.03)/.44)),rk=Math.max(0,Math.min(1,(wu-.53)/.44)),fx0=-.16-.25*ss(1.1,2,rt);
+    if(wu>0){eye=[-.3+.25*ss(0,1,wu),.75+hump*.028,(i_?-1:1)*hump*.032];}   /* weight over the standing foot */
+    var lk=Math.max(0,Math.min(1,(wu-.03)/.44)),rk=Math.max(0,Math.min(1,(wu-.53)/.44)),fx0=-.16;   /* feet stay planted while standing up */
     lx=fx0+(.02-fx0)*ss(0,1,lk);ly+=Math.sin(lk*Math.PI)*.13;rx_=fx0+(.05-fx0)*ss(0,1,rk);ry_+=Math.sin(rk*Math.PI)*.13;
   }else{
     eye=hlKey([[1.25,-.05,.75,0],[2.1,-.05,.69,-.1],[2.9,-.05,.69,.08],[3.4,-.15,.75,0],[4.4,-.15,.75,0],[4.9,-.22,.8,0],[5.25,0,.74,0],[5.7,.08,.75,0],[6.7,.55,.72,0]],t);
@@ -5749,7 +5749,7 @@ function hlAir(t){
 }
 /* the scripted view: nobody but the script moves the head until the slide starts */
 function hlCabCam(){
-  var rt=hl.t,t=hlS(rt),A=hlAir(rt),n=hl.yaw0,cs=Math.cos(n),sn=Math.sin(n),eye=hlCabPose(rt),wu=Math.max(0,Math.min(1,(rt-2.2)/1.45));
+  var rt=hl.t,t=hlS(rt),A=hlAir(rt),n=hl.yaw0,cs=Math.cos(n),sn=Math.sin(n),eye=hlCabPose(rt),wu=Math.max(0,Math.min(1,(rt-2.25)/1.1));
   /* pitch, turn (negative = right) */
   var v=rt<HL_I+1.25?hlKey([[0,-1.12,0],[.9,-1.12,0],[2.2,-.14,0],[3.75,-.06,0]],rt):hlKey([[1.25,-.06,0],[1.8,-.3,.36],[2.85,-.3,-.3],[3.2,-.5,.05],[3.6,-.05,.05],[4.2,.62,.02],[4.45,.55,0],[4.75,-.78,-.05],[5.2,-.72,0],[5.7,-.98,0],[6.15,-.92,0],[6.55,-.12,0],[6.8,-.08,0]],t);
   var u=ss(0,1,(t-6.75)/(HL_CAB-HL_I-6.75));
@@ -5767,7 +5767,7 @@ function hlCue(ra,rb){
   function at(x){return a<x&&b>=x;}
   function real(x){return ra<x&&rb>=x;}
   if(real(1.15)){N(.3,800,.8,.14,'bandpass',0,1500);N(.2,300,.9,.12,'lowpass');}
-  for(var st_=1;st_<=2;st_++)if(real(2.2+1.45*st_/2-.07)){T(.09,150,60,.4,'sine');N(.07,900,1.1,.35,'lowpass');N(.04,2600,4,.14,'bandpass');}
+  for(var st_=1;st_<=2;st_++)if(real(2.25+1.1*st_/2-.07)){T(.09,150,60,.4,'sine');N(.07,900,1.1,.35,'lowpass');N(.04,2600,4,.14,'bandpass');}
   if(at(1.8)){T(.06,520,240,.3,'square');N(.05,2400,3,.35,'bandpass');}                                   /* latch */
   if(at(1.87)){N(1.0,240,.8,.75,'lowpass',0,520);N(.95,1500,2.5,.16,'bandpass',0,700);}                    /* door on its rail */
   if(at(2.85)){T(.16,140,55,.55,'sine');N(.1,900,1.2,.45,'lowpass');N(.05,3000,4,.2,'bandpass');}          /* door stop */
