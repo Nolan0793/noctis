@@ -4452,6 +4452,8 @@ function spawnEnemy(type,pos,guard){
 /* Desert Eagle: fixed shots-to-kill. head = 1 shot (boss 2); body: rusher 1, grunt 2, heavy/boss 3 */
 function deDmg(e,head){var h=e.def.hp;if(e.type==='boss')return head?h/2+1:h/3+1;if(head||e.type==='rusher')return h+1;return e.type==='heavy'?h/3+1:h/2+1;}
 /* where did it hit: head snaps back, gut folds, shoulder spins, leg buckles */
+/* M870: fixed shells-to-kill inside 10 m. head: heavy 3, grunt 1, rusher 1 (boss 5) / body: rusher 1, grunt 2, heavy 6 (boss 9) */
+function sgDmg(e,head){var h=e.def.hp;if(e.type==='boss')return head?h/5+1:h/9+1;if(e.type==='heavy')return head?h/3+1:h/6+1;if(head||e.type==='rusher')return h+1;return h/2+1;}
 function hitReact(e,x,y,z,head){
   var rel=(y-e.gy)/(e.s*e.h),lx=((x-e.x)*Math.cos(e.face)-(z-e.z)*Math.sin(e.face))/e.s,zone=head?'head':(rel<.86?'leg':(Math.abs(lx)>.2?'arm':(rel<1.2?'gut':'chest')));
   e.hr={t:0,zone:zone,side:lx<0?-1:1,dur:zone==='leg'?.55:(zone==='head'?.45:.38)};
@@ -4890,7 +4892,8 @@ function fire(){
     if(MP.on)mpShot(origin.x,origin.y,origin.z,origin.x+dirv.x*10,origin.y+dirv.y*10,origin.z+dirv.z*10);
     smoke(muz.x,muz.y,muz.z,6,2.2,.55,.52,.48,1.2,.6);emit(muz.x,muz.y,muz.z,12,6,1,.7,.3,.35,3);flash3(muz.x,muz.y,muz.z,5);
   }
-  var pn_=(w.rocket||w.mortar)?0:w.pellets;
+  var pn_=(w.rocket||w.mortar)?0:w.pellets,sgh=[];
+  if(w.shell){dirv.set(0,0,-1).applyQuaternion(camera.quaternion);trace(origin.x,origin.y,origin.z,dirv.x,dirv.y,dirv.z,w.range);if(TR.type===4)sgh.push({e:TR.e,n:4,hn:TR.head?4:0,t:TR.t,aim:true});}   /* the soldier under the crosshair gets the full shell */
   for(var p=0;p<pn_;p++){
     var a=Math.random()*6.2832,r=Math.sqrt(Math.random())*sp;
     dirv.set(Math.cos(a)*r,Math.sin(a)*r,-1).normalize().applyQuaternion(camera.quaternion);
@@ -4905,8 +4908,9 @@ function fire(){
     }else if(TR.type===4){
       var dmg=w.deagle?deDmg(TR.e,TR.head):w.dmg*(TR.head?2.2:1);if(w.fall)dmg*=Math.max(.2,Math.min(1,1-(TR.t-10)/14));
       bloodHit(px_,py_,pz_,dirv.x,dirv.y,dirv.z,TR.head?2:1,w.pellets>1?.35:1);
-      hitReact(TR.e,px_,py_,pz_,TR.head);damageEnemy(TR.e,dmg,TR.head);hitAny=true;
-      if(TR.head)hitm(true);else hitm(false);
+      hitReact(TR.e,px_,py_,pz_,TR.head);hitAny=true;
+      if(w.shell){var q_=null;for(var si=0;si<sgh.length;si++)if(sgh[si].e===TR.e)q_=sgh[si];if(!q_)sgh.push(q_={e:TR.e,n:0,hn:0,t:TR.t});if(!q_.aim){q_.n++;if(TR.head)q_.hn++;q_.t=Math.min(q_.t,TR.t);}}   /* one shell = one hit per soldier */
+      else{damageEnemy(TR.e,dmg,TR.head);if(TR.head)hitm(true);else hitm(false);}
     }else if(TR.type>0&&py_<.6&&pondAt(px_,pz_)){
       waterHit(px_,pz_,.6+Math.random()*.5);
     }else if(TR.type>0){
@@ -4914,6 +4918,8 @@ function fire(){
       if(TR.type===1||TR.type===2)addHole(px_,py_,pz_,TR.nx,TR.ny,TR.nz);
     }
   }
+  for(var sj=0;sj<sgh.length;sj++){var g_=sgh[sj],hd_=g_.hn>=3||g_.hn*2>=g_.n;
+    damageEnemy(g_.e,sgDmg(g_.e,hd_)*Math.min(1,g_.n/4)*Math.max(.2,Math.min(1,1-(g_.t-10)/14)),hd_);hitm(hd_);}
   stats.shots++;
   if(hitAny){/* counted per hit in damageEnemy */}
   P.bloom=Math.min(1,P.bloom+w.bloomAdd);
