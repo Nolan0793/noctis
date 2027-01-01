@@ -6955,7 +6955,7 @@ function evUpdate(dt){
   }else if(EV.st==='quest'){
     EV.qt+=dt;var k=stats.kills-EV.k0,left=Math.max(0,70-EV.qt);
     if(!EV.left&&v<-CELL-.5){EV.left=true;evDoor(false);}
-    if(!EV.left&&!EV.warned&&EV.qt>60){EV.warned=true;EV.face=true;EV.noAct=true;$('srq').hidden=true;evSay('회사원','지시를 따르지 않는다면 죽어라.',function(){evExecute(.1);});}
+    if(!EV.left&&!EV.warned&&EV.qt>10){EV.warned=true;EV.face=true;EV.noAct=true;$('srq').hidden=true;evSay('회사원','지시를 따르지 않는다면 죽어라.',function(){evExecute(.1);});}
     if(!EV.warned&&!EV.exec){
       var s_=Math.ceil(left);$('srq').hidden=false;setT('sr-time',Math.floor(s_/60)+':'+('0'+s_%60).slice(-2));setT('sr-kill',Math.min(20,k)+' / 20');
       if(k>=20){EV.st='done';$('srq').hidden=true;evDoor(true);srMsg('퀘스트 완료',4000);sfx('wave');}
