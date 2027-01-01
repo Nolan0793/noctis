@@ -72,8 +72,10 @@ body{background:var(--bg);color:var(--fg);font-family:var(--display);overflow:hi
 .touch #pcw{display:none}
 #toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:600 22px/1.2 var(--display);letter-spacing:.06em;text-align:center;opacity:0;transition:opacity .35s;padding:0 16px;text-shadow:0 2px 12px rgba(0,0,0,.8);max-width:92%}
 #toast.on{opacity:1}
-#srq{position:absolute;left:50%;top:max(58px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:7;white-space:nowrap;background:rgba(8,12,18,.8);border:1px solid rgba(255,190,90,.7);color:#fff;font:600 13px var(--mono);padding:6px 14px;border-radius:6px}
+#srq{position:absolute;left:50%;top:calc(22% + 48px);transform:translateX(-50%);z-index:7;white-space:nowrap;background:rgba(8,12,18,.8);border:1px solid rgba(255,190,90,.7);color:#fff;font:600 13px var(--mono);padding:6px 14px;border-radius:6px}
 #srq b{color:#ffc266}
+#srmsg{position:absolute;left:50%;top:calc(22% + 88px);transform:translateX(-50%);z-index:7;white-space:nowrap;pointer-events:none;color:#ffc266;font:700 24px/1.2 var(--display);letter-spacing:.08em;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+@media (max-height:520px){#srq{top:calc(16% + 40px)}#srmsg{top:calc(16% + 78px);font-size:20px}}
 #srdlg{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);z-index:60;pointer-events:auto;width:min(460px,86%);background:rgba(8,10,14,.92);border:2px solid #dfe6ee;border-radius:4px;color:#fff;padding:10px 16px 12px;font:600 15px var(--mono);text-align:left}
 #srdlg small{color:#ffc266;font-size:11px;letter-spacing:.1em}
 #srdlg p{margin:5px 0 0;line-height:1.45}
@@ -303,7 +305,8 @@ button:not(.tb)::after{content:'';position:absolute;inset:-7%;border-radius:inhe
     </div>
     <div id="pcw"><button type="button" id="pw0" style="display:none">1<small>HK416</small></button><button type="button" id="pw1" style="display:none">2<small>M870</small></button><button type="button" id="pw2" style="display:none">3<small>PKM</small></button><button type="button" id="pw3" style="display:none">4<small>AWM</small></button><button type="button" id="pw4">5<small>KNIFE</small></button><button type="button" id="pw5" style="display:none">6<small>G18</small></button><button type="button" id="pw6" style="display:none">7<small>RPG-7</small></button><button type="button" id="pw7" style="display:none">8<small>MORT</small></button><button type="button" id="pw8" style="display:none">9<small>수류탄</small></button><button type="button" id="pw9" style="display:none">7<small>DEAGLE</small></button><button type="button" id="pw10" style="display:none">0<small>AKM</small></button><button type="button" id="pw11" style="display:none">1<small>TOMMY</small></button><button type="button" id="pw12" style="display:none">1<small>SCAR</small></button><em>Tab: 커서</em></div>
     <div id="toast"></div>
-    <div id="srq" hidden>남은 시간 <b id="sr-time">5:00</b> · 처치한 병사 수: <b id="sr-kill">0 / 20</b></div>
+    <div id="srmsg" hidden></div>
+    <div id="srq" hidden>남은 시간 <b id="sr-time">1:10</b> · 처치한 병사 수: <b id="sr-kill">0 / 20</b></div>
     <div id="srdlg" hidden><small id="sr-who"></small><p id="sr-text"></p><div id="sr-btns" hidden><button type="button" id="sr-b0"></button><button type="button" id="sr-b1"></button></div></div>
     <div id="pop"></div>
     <div id="mpb"></div>
@@ -6823,6 +6826,9 @@ function evRay(ox,oy,oz,dx,dy,dz){
   var b=rx*dx+rz*dz,c=rx*rx+rz*rz-.12,d=b*b-a*c;if(d<0)return -1;
   var t=(-b-Math.sqrt(d))/a,y=oy+dy*t;return(t>0&&y>0&&y<1.95)?t:-1;
 }
+/* quest messages have their own line, so wave toasts cannot overwrite them */
+var srMsgT=0;
+function srMsg(msg,ms){var m=$('srmsg');clearTimeout(srMsgT);m.textContent=msg;m.hidden=!msg;if(msg)srMsgT=setTimeout(function(){m.hidden=true;},ms);}
 function evAfter(sec,fn){EV.q.push({t:sec,fn:fn});}
 /* 8-bit mumbling: a string of short square blips, low for him and higher for you */
 function evVoice(me,len){
@@ -6884,7 +6890,7 @@ function evTakeBack(){
   EV.floor.forEach(function(g){scene.remove(g);});EV.floor=[];
   own=v.own;ord=v.ord;EV.disarm=false;EV.noAct=false;vm.visible=true;cur=-1;switchWeapon(own[v.cur]?v.cur:4);sfx('pick');refreshSlots();
 }
-function evReset(){
+function evReset(){srMsg('');
   if(!SRM.on)return;
   if(EV.floor)EV.floor.forEach(function(g){scene.remove(g);});
   evUI();EV={st:MP.on?'closed':'idle',freeze:false,noAct:false,disarm:false,q:[],t:0,floor:[],doorOpen:false,npcOn:!MP.on};
@@ -6911,8 +6917,8 @@ function evTalk1(){
               evAfter(3.45,function(){evShot(true);});
             });});
           },function(){
-            evSay('나','네.',function(){evSay('회사원','적 병사 20명을 5분 안에 처치해라. 성공한다면 토미 건을 주겠다.',function(){
-              $('srdlg').hidden=true;evTakeBack();EV.freeze=false;EV.face=false;EV.st='quest';EV.qt=0;EV.k0=stats.kills;EV.left=false;EV.warned=false;evDoor(true);toast('퀘스트 시작',1600);
+            evSay('나','네.',function(){evSay('회사원','적 병사 20명을 1분 10초 안에 처치해라. 성공한다면 토미 건을 주겠다.',function(){
+              $('srdlg').hidden=true;evTakeBack();EV.freeze=false;EV.face=false;EV.st='quest';EV.qt=0;EV.k0=stats.kills;EV.left=false;EV.warned=false;evDoor(true);srMsg('퀘스트 시작',1600);
             });});
           });
         });
@@ -6947,13 +6953,13 @@ function evUpdate(dt){
   }else if(EV.st==='inside'){
     if(dn<5)evTalk1();
   }else if(EV.st==='quest'){
-    EV.qt+=dt;var k=stats.kills-EV.k0,left=Math.max(0,300-EV.qt);
+    EV.qt+=dt;var k=stats.kills-EV.k0,left=Math.max(0,70-EV.qt);
     if(!EV.left&&v<-CELL-.5){EV.left=true;evDoor(false);}
     if(!EV.left&&!EV.warned&&EV.qt>60){EV.warned=true;EV.face=true;EV.noAct=true;$('srq').hidden=true;evSay('회사원','지시를 따르지 않는다면 죽어라.',function(){evExecute(.1);});}
     if(!EV.warned&&!EV.exec){
       var s_=Math.ceil(left);$('srq').hidden=false;setT('sr-time',Math.floor(s_/60)+':'+('0'+s_%60).slice(-2));setT('sr-kill',Math.min(20,k)+' / 20');
-      if(k>=20){EV.st='done';$('srq').hidden=true;evDoor(true);toast('퀘스트 완료',3000);sfx('wave');}
-      else if(left<=0){EV.st='closed';$('srq').hidden=true;evDoor(false);toast('퀘스트 실패',3000);}
+      if(k>=20){EV.st='done';$('srq').hidden=true;evDoor(true);srMsg('퀘스트 완료',4000);sfx('wave');}
+      else if(left<=0){EV.st='closed';$('srq').hidden=true;evDoor(false);srMsg('퀘스트 실패',4000);}
     }
   }else if(EV.st==='done'){
     if(inRoom&&dn<3.5){EV.st='reward';EV.face=true;evSay('회사원','훌륭하다. 약속대로 토미 건을 주겠다.',function(){$('srdlg').hidden=true;EV.st='lower';sfx('pump');});}
