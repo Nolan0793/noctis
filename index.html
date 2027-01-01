@@ -5667,7 +5667,7 @@ function hlCabBuild(h){
   C.legL={t:seg(.088,cloth),s:seg(.068,cloth),k:ball(c,.076,cloth,0,0,0),f:grp(c,0,0,0)};
   [C.leg.f,C.legL.f].forEach(function(f){box(f,.26,.1,.14,boot,.05,0,0);box(f,.29,.035,.15,dark,.055,-.062,0);box(f,.12,.13,.13,boot,-.04,.08,0);for(var j=0;j<3;j++)box(f,.014,.008,.1,dark,.04+j*.035,.055,0);});
   /* own torso: shirt, plate carrier with its gear, belt; faces +x, follows the eye in hlCabPose */
-  var vest=M(0x363c2b),pouch=M(0x2b3023),T=grp(c,0,0,0);C.torso=T;
+  var vest=M(0x363c2b),pouch=M(0x2b3023),T=grp(c,0,0,0);C.torso=T;T.scale.set(.62,1,.93);   /* slim front to back */
   box(T,.2,.36,.4,cloth,0,-.02,0);box(T,.19,.17,.35,cloth,-.01,-.25,0);                          /* chest, belly */
   box(T,.06,.31,.35,vest,.12,0,0);box(T,.06,.33,.35,vest,-.12,.01,0);                           /* front and back plates */
   [-1,1].forEach(function(k){box(T,.27,.05,.075,vest,0,.175,k*.13);box(T,.05,.04,.06,dark,.135,.13,k*.13);box(T,.2,.13,.05,vest,0,-.08,k*.2);});   /* shoulder straps, cummerbund */
@@ -5717,7 +5717,7 @@ function hlCabPose(rt){
     eye=hlKey([[1.25,-.05,.75,0],[2.1,-.05,.69,-.1],[2.9,-.05,.69,.08],[3.4,-.15,.75,0],[4.4,-.15,.75,0],[4.9,-.22,.8,0],[5.25,0,.74,0],[5.7,.08,.75,0],[6.7,.55,.72,0]],t);
     lx=eye[0]+.07;rx_=eye[0]+.1;
   }
-  C.torso.position.set(eye[0]-.09,eye[1]-.53,eye[2]);
+  C.torso.position.set(eye[0]-.11,eye[1]-.53,eye[2]);
   /* the coil: waiting at the sill, kicked out of the door, gone */
   var k=Math.max(0,t-5.05),coil=[.66+k*3.2,-.7+Math.max(0,.9*k)-4.9*k*k,.02];
   C.coil.position.set(coil[0],coil[1],coil[2]);C.coil.rotation.z=-k*7;C.coil.visible=k<.75;
