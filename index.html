@@ -1625,7 +1625,7 @@ var RUR={paddy:null,rice:null};
   var tm=ph({color:0xffffff,flatShading:true});
   RUR.tA=RUR.ht.filter(function(t){return!t.p;});RUR.tB=RUR.ht.filter(function(t){return t.p;});
   function trees(g,l){return inst(g,tm,l.map(function(t){return[t.x,t.h-.8,t.z,0,t.k*6,0,t.s,t.s*(.9+t.k*.3),t.s,0xffffff];}),true);}
-  RUR.tAI=trees(bl1,RUR.tA);RUR.tBI=trees(pn1,RUR.tB);RUR.tAI.userData.noWet=RUR.tBI.userData.noWet=RUR.hill.userData.noWet=true;   /* wet gloss made whole crowns flash white */
+  RUR.tAI=trees(bl1,RUR.tA);RUR.tBI=trees(pn1,RUR.tB);[tm,RUR.hill.material].forEach(function(m){m.userData.noWet=true;m.specular.setHex(0);});   /* wet gloss made whole crowns flash white */
   /* lattice mast: the landmark that tells you which way is west */
   var mast=[],MX=-88,MZ=80,MY=hillOut(MX,MZ)-1,MH=34;
   function beam(a,b,w,c){var d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length();q.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());var e=new THREE.Euler().setFromQuaternion(q.quaternion);mast.push([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,e.x,e.y,e.z,w,l,w,c]);}
@@ -2599,7 +2599,7 @@ function envCollectMats(){
   function visit(root){root.traverse(function(o){
     var m=o.material;if(!m)return;
     var ms=Array.isArray(m)?m:[m];
-    for(var i=0;i<ms.length;i++){var mm=ms[i];if(!mm.isMeshPhongMaterial||seen.has(mm))continue;seen.add(mm);set.push(mm);}
+    for(var i=0;i<ms.length;i++){var mm=ms[i];if(!mm.isMeshPhongMaterial||mm.userData.noWet||seen.has(mm))continue;seen.add(mm);set.push(mm);}
   });}
   visit(scene);visit(wScene);
   wetMats=set;wetLast=-1;
