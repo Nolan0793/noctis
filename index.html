@@ -1625,7 +1625,7 @@ var RUR={paddy:null,rice:null};
   var tm=ph({color:0xffffff,flatShading:true});
   RUR.tA=RUR.ht.filter(function(t){return!t.p;});RUR.tB=RUR.ht.filter(function(t){return t.p;});
   function trees(g,l){return inst(g,tm,l.map(function(t){return[t.x,t.h-.8,t.z,0,t.k*6,0,t.s,t.s*(.9+t.k*.3),t.s,0xffffff];}),true);}
-  RUR.tAI=trees(bl1,RUR.tA);RUR.tBI=trees(pn1,RUR.tB);
+  RUR.tAI=trees(bl1,RUR.tA);RUR.tBI=trees(pn1,RUR.tB);RUR.tAI.userData.noWet=RUR.tBI.userData.noWet=RUR.hill.userData.noWet=true;   /* wet gloss made whole crowns flash white */
   /* lattice mast: the landmark that tells you which way is west */
   var mast=[],MX=-88,MZ=80,MY=hillOut(MX,MZ)-1,MH=34;
   function beam(a,b,w,c){var d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=d.length();q.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());var e=new THREE.Euler().setFromQuaternion(q.quaternion);mast.push([(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,e.x,e.y,e.z,w,l,w,c]);}
@@ -1784,7 +1784,7 @@ var RUR={paddy:null,rice:null};
       RG[1].p.length;quad(1,[x0-.6,h+1.85,z0-.6],[x0-.6,h+1.85,z1+.6],[x1+1.4,h+2.6,z1+.6],[x1+1.4,h+2.6,z0-.6],1);
       sign(x1+.02,h+.62,cz-.4,Math.PI/2,7.4,1.05,function(g,w,h){g.fillStyle='#5468b4';g.fillRect(0,0,w,h);txt(g,'만물슈퍼',w*.5,h*.44,54,'#f3ecc8',900);txt(g,'식품 · 철물 · 건축자재',w*.5,h*.86,15,'#dfe3f2',700);worn(g,w,h,150,'rgba(214,220,238,.6)');worn(g,w,h,60,'rgba(84,104,180,.8)');});
       addR('navy','box',[x1+.75,2.75,cz,0,0,-.28,1.7,.05,d+.4]);add('navy',[x1+1.55,2.38,cz,.05,.34,d+.4]);
-      [[x1+.7,z0+1],[x1+.7,z1-1.2]].forEach(function(p){add('woodL',[p[0],.28,p[1],.7,.5,1.1]);});addR('steel','box',[x1+.06,1.5,z1-2.6,0,0,0,.05,2.3,1.9]);
+      [[x1+.7,z0+1],[x1+.7,z1-1.2]].forEach(function(p){add('woodL',[p[0],.28,p[1],.7,.5,1.1]);});addR('tinw','box',[x1+.06,1.5,z1-2.6,0,0,0,.05,2.3,1.9]);
     }else if(s.n==='chinese'){
       gable(x0,z0,x1,z1,h+.05,1.2,0,.9,'tan');
       add('dk',[x1+.1,h-.1,cz,.1,1.25,6.3]);sign(x1+.17,h-.1,cz,Math.PI/2,6.2,1.15,function(g,w,h){var gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#c0201a');gr.addColorStop(1,'#e2741c');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='#f0c040';g.lineWidth=4;g.strokeRect(5,5,w-10,h-10);txt(g,'용궁각',w*.56,h*.53,62,'#ffe08a',900);txt(g,'中華料理',w*.15,h*.53,26,'#ffe9b0',800);txt(g,'짜장 · 짬뽕',w*.88,h*.53,18,'#ffe9b0',800);},1);
@@ -2999,7 +2999,7 @@ function mtRidge(x,z,o){var s=0,a=.55,i,w=1;for(i=0;i<o;i++){var n=1-Math.abs(2*
 function mtH(x,z){
   var r=Math.hypot(x,z),amp=Math.pow(sstep(250,1700,r),1.5)*(1-.25*sstep(2400,3200,r));
   var m=mtFbm(x*.0007+5,z*.0007+2,3),g=sstep(.32,.62,m);
-  var h=amp*(130*mtFbm(x*.0016,z*.0016,3)+g*(1150*mtRidge(x*.0011+3,z*.0011+8,5)));
+  var h=amp*(130*mtFbm(x*.0016,z*.0016,3)+g*(430*mtRidge(x*.0011+3,z*.0011+8,5)));
   return h+sstep(150,500,r)*(1-sstep(500,900,r))*30*mtFbm(x*.01,z*.01,3);
 }
 function mountainInit(){
